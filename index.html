@@ -34,7 +34,7 @@
       font: inherit;
     }
 
-    /* V0.5.1: fixed icon-only navigation. No simulation state. */
+    /* V0.6: fixed navigation and daily calendar. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -94,12 +94,56 @@
       :root { --header-height: 56px; --rail-width: 52px; }
       .rail-panel { padding-inline: 4px; }
     }
+
+    .time-controls { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+    .time-controls[hidden], .time-buttons[hidden], .begin-button[hidden] { display: none; }
+    .time-info { display: flex; align-items: center; gap: 16px; }
+    .time-field { display: flex; flex-direction: column; white-space: nowrap; line-height: 1.15; }
+    .time-field span { font-size: 12px; font-weight: 500; }
+    .time-field strong { font-size: 17px; font-weight: 600; }
+    .time-buttons { display: flex; gap: 6px; }
+    .time-button {
+      border: 1px solid #88372d; border-radius: 5px; padding: 8px 12px;
+      min-height: 38px; background: var(--coral); color: var(--cream);
+      font-weight: 600; font-size: 16px; white-space: nowrap; cursor: pointer;
+    }
+    .time-button:hover:not(:disabled) { background: #a74437; }
+    .time-button:focus-visible { outline: 2px solid var(--espresso); outline-offset: 2px; }
+    .time-button:disabled { opacity: .6; cursor: default; }
+    .brand, .version { flex-shrink: 0; }
+    .version { margin-left: auto; }
+    @media (max-width: 760px) {
+      :root { --header-height: 112px; }
+      .site-header { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 36px 1fr; gap: 0 8px; padding-block: 5px; }
+      .brand { grid-column: 1; grid-row: 1; }
+      .version { grid-column: 2; grid-row: 1; }
+      .time-controls { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: space-between; gap: 6px; }
+      .time-info { gap: 8px; }
+      .time-field strong { font-size: 15px; }
+      .time-button { padding-inline: 8px; font-size: 14px; }
+    }
+    @media (max-width: 360px) {
+      :root { --header-height: 148px; }
+      .time-controls { flex-wrap: wrap; align-content: center; }
+      .time-info { width: 100%; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <h1 class="brand">Top Spin</h1>
-    <span class="version">V0.5.1</span>
+    <div class="time-controls" aria-label="Simulation time controls">
+      <div class="time-info" aria-live="polite" aria-atomic="true">
+        <div class="time-field"><span>Current date</span><strong id="current-date">Pre-Launch</strong></div>
+        <div class="time-field"><span>Latest chart date</span><strong id="latest-chart">None yet</strong></div>
+      </div>
+      <button type="button" class="time-button begin-button" id="begin-simulation">Begin Simulation</button>
+      <div class="time-buttons" id="time-buttons" hidden>
+        <button type="button" class="time-button" id="advance-day" aria-label="Advance one day">+1 Day</button>
+        <button type="button" class="time-button" id="advance-week" aria-label="Advance seven days">+7 Days</button>
+      </div>
+    </div>
+    <span class="version">V0.6</span>
   </header>
   <div class="site-shell">
     <nav class="rail" aria-label="Main navigation">
@@ -120,7 +164,63 @@
     </main>
   </div>
   <script>
-    // Only navigation state is present in V0.5.1.
+    // Navigation and calendar state. No music simulation yet.
+    const DAY_MS = 86400000;
+    const START_MS = Date.UTC(1901, 0, 1);
+    // An undated pre-launch state is represented by zero completed days.
+    // Dates are derived in UTC, independently of the player's local time zone.
+    const dateFormatter = new Intl.DateTimeFormat('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
+    });
+    const MAX_DAYS = Math.floor((8640000000000000 - START_MS) / DAY_MS) + 1;
+    function dateForDay(day) {
+      if (!Number.isSafeInteger(day) || day < 1 || day > MAX_DAYS) throw new RangeError('Invalid simulation day');
+      return new Date(START_MS + (day - 1) * DAY_MS);
+    }
+    function createCalendar() { return { completedDays: 0, latestChartDay: null }; }
+    function advanceCalendar(state, days, onDay = () => {}, onChart = () => {}) {
+      if (!Number.isSafeInteger(days) || days < 1 || state.completedDays + days > MAX_DAYS) {
+        throw new RangeError('Invalid time advancement');
+      }
+      for (let i = 0; i < days; i++) {
+        const day = state.completedDays + 1;
+        const date = dateForDay(day);
+        // Future consumption and release processing belongs in the daily hook.
+        onDay(day, date);
+        state.completedDays = day;
+        if (day % 7 === 0) {
+          state.latestChartDay = day;
+          // Future chart calculation belongs in this hook, after daily processing.
+          onChart(day, date);
+        }
+      }
+    }
+    const calendar = createCalendar();
+    const timeControls = document.querySelector('.time-controls');
+    const dateLabel = document.getElementById('current-date');
+    const chartLabel = document.getElementById('latest-chart');
+    const beginButton = document.getElementById('begin-simulation');
+    const timeButtons = document.getElementById('time-buttons');
+    const advanceDayButton = document.getElementById('advance-day');
+    const advanceWeekButton = document.getElementById('advance-week');
+    function renderTime() {
+      const started = calendar.completedDays > 0;
+      dateLabel.textContent = started ? dateFormatter.format(dateForDay(calendar.completedDays)) : 'Pre-Launch';
+      chartLabel.textContent = calendar.latestChartDay === null ? 'None yet' : dateFormatter.format(dateForDay(calendar.latestChartDay));
+      beginButton.hidden = started;
+      timeButtons.hidden = !started;
+      advanceDayButton.disabled = calendar.completedDays >= MAX_DAYS;
+      advanceWeekButton.disabled = calendar.completedDays + 7 > MAX_DAYS;
+    }
+    beginButton.addEventListener('click', () => {
+      if (calendar.completedDays === 0) { advanceCalendar(calendar, 1); renderTime(); advanceDayButton.focus(); }
+    });
+    advanceDayButton.addEventListener('click', () => {
+      if (calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceCalendar(calendar, 1); renderTime(); }
+    });
+    advanceWeekButton.addEventListener('click', () => {
+      if (calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceCalendar(calendar, 7); renderTime(); }
+    });
     const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
     function resolvePage(hash,pages){const key=hash.slice(1);return Object.prototype.hasOwnProperty.call(pages,key)?key:"home";}
     const links = [...document.querySelectorAll('.rail-item')];
@@ -139,6 +239,7 @@
         if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       }
+      timeControls.hidden = key === 'settings';
       window.scrollTo(0, 0);
     }
     // Avoid redundant history entries when clicking the current page.
@@ -150,6 +251,7 @@
     }));
     window.addEventListener('hashchange', renderPage);
     renderPage();
+    renderTime();
   </script>
 </body>
 </html>
