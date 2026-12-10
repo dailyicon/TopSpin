@@ -35,7 +35,7 @@
       font: inherit;
     }
 
-    /* V0.7.5: world management. */
+    /* V0.8: browser autosaving. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -208,6 +208,8 @@
     .rename-form { display: grid; gap: 8px; }
     .rename-field { width: 100%; min-width: 0; background: var(--cream); color: var(--espresso); border: 1px solid var(--border); border-radius: 4px; padding: 8px; font-size: 18px; }
     .rename-error { margin: 0; color: #91372c; }
+    .save-error { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; background: var(--cream); color: #91372c; border: 1px solid var(--coral); border-radius: 5px; font-size: 17px; font-weight: 600; box-shadow: 0 3px 12px #382a2520; }
+    .save-error[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -241,7 +243,7 @@
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.7.5</span>
+    <span class="menu-version">V0.8</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -257,7 +259,7 @@
       </div>
     </div>
     <a class="return-menu" href="#menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h14"/></svg><span>Main Menu</span></a>
-    <span class="version">V0.7.5</span>
+    <span class="version">V0.8</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -279,6 +281,7 @@
       <div class="page-content" data-width="standard"></div>
     </main>
   </div>
+  <p class="save-error" id="save-error" role="alert" hidden></p>
   <script>
     // Navigation, world identity and calendar state. No music simulation yet.
     const DAY_MS = 86400000;
@@ -322,7 +325,7 @@
         advancingCalendars.delete(state);
       }
     }
-    // Worlds are retained independently in memory until persistent saving is introduced.
+    // World data is saved as one versioned browser-local snapshot.
     const WORLD_SCHEMA_VERSION = 1;
     function normalizeWorldName(value) {
       if (typeof value !== 'string') throw new TypeError('Invalid world name');
@@ -402,6 +405,88 @@
       if (!validWorld(world)) throw new TypeError('Invalid world');
       advanceCalendar(world.calendar, days);
     }
+    const SAVE_KEY = 'topspin:worlds:v1';
+    const SAVE_SCHEMA_VERSION = 1;
+    const saveError = document.getElementById('save-error');
+    let savedRaw = null;
+    let storageBlocked = false;
+    let committing = false;
+    function showSaveError(message) {
+      saveError.textContent = message;
+      saveError.hidden = !message;
+    }
+    function snapshot() {
+      return { schemaVersion: SAVE_SCHEMA_VERSION, activeWorldId: activeWorld?.id ?? null, worlds: Array.from(worlds.values()) };
+    }
+    function decodeSave(raw) {
+      const data = JSON.parse(raw);
+      if (!data || data.schemaVersion !== SAVE_SCHEMA_VERSION || !Array.isArray(data.worlds) ||
+          !data.worlds.every(validWorld)) throw new Error('Invalid save');
+      const ids = new Set(data.worlds.map(world => world.id));
+      if (ids.size !== data.worlds.length ||
+          (data.worlds.length === 0 ? data.activeWorldId !== null : !ids.has(data.activeWorldId))) {
+        throw new Error('Invalid world selection');
+      }
+      return data;
+    }
+    function restoreSnapshot(data) {
+      worlds.clear();
+      for (const world of data.worlds) worlds.set(world.id, world);
+      activeWorld = data.activeWorldId === null ? null : worlds.get(data.activeWorldId);
+    }
+    function initializeSave() {
+      try {
+        savedRaw = localStorage.getItem(SAVE_KEY);
+        if (savedRaw !== null) restoreSnapshot(decodeSave(savedRaw));
+      } catch {
+        storageBlocked = true;
+        showSaveError('Saved data could not be read. Existing data has not been changed.');
+      }
+    }
+    function blockStaleSave() {
+      storageBlocked = true;
+      showSaveError('Worlds changed in another tab. Refresh before making changes.');
+    }
+    // Save before accepting the action. A failed write restores the prior state.
+    // A Web Lock serializes writers in supported browsers; compare the snapshot
+    // inside the lock so a stale tab cannot silently overwrite a newer save.
+    async function commitChange(change) {
+      if (storageBlocked || committing) return false;
+      committing = true;
+      const write = () => {
+        if (storageBlocked) return false;
+        let before;
+        try {
+          if (localStorage.getItem(SAVE_KEY) !== savedRaw) { blockStaleSave(); return false; }
+          before = JSON.stringify(snapshot());
+          change();
+          const next = JSON.stringify(snapshot());
+          decodeSave(next);
+          localStorage.setItem(SAVE_KEY, next);
+          savedRaw = next;
+          showSaveError('');
+          return true;
+        } catch {
+          if (before !== undefined) restoreSnapshot(decodeSave(before));
+          showSaveError('Could not save. Your last change was not applied.');
+          return false;
+        }
+      };
+      try {
+        if (typeof navigator.locks?.request === 'function') {
+          return await navigator.locks.request(SAVE_KEY, {mode: 'exclusive'}, write);
+        }
+        // Older browsers: optimistic stale-snapshot check, not a cross-tab lock.
+        return write();
+      } catch {
+        showSaveError('Could not save. Your last change was not applied.');
+        return false;
+      } finally { committing = false; }
+    }
+    window.addEventListener('storage', event => {
+      if ((event.key === SAVE_KEY || event.key === null) && event.storageArea === localStorage &&
+          localStorage.getItem(SAVE_KEY) !== savedRaw) blockStaleSave();
+    });
     const timeControls = document.querySelector('.time-controls');
     const dateLabel = document.getElementById('current-date');
     const chartLabel = document.getElementById('latest-chart');
@@ -420,20 +505,20 @@
       advanceDayButton.disabled = calendar.completedDays >= MAX_DAYS;
       advanceWeekButton.disabled = calendar.completedDays + 7 > MAX_DAYS;
     }
-    beginButton.addEventListener('click', () => {
+    beginButton.addEventListener('click', async () => {
       if (!activeWorld) return;
       const calendar = activeWorld.calendar;
-      if (!timeControls.hidden && calendar.completedDays === 0) { advanceWorld(activeWorld, 1); renderTime(); advanceDayButton.focus(); }
+      if (!timeControls.hidden && calendar.completedDays === 0) { if (await commitChange(() => advanceWorld(activeWorld, 1))) { renderTime(); advanceDayButton.focus(); } }
     });
-    advanceDayButton.addEventListener('click', () => {
+    advanceDayButton.addEventListener('click', async () => {
       if (!activeWorld) return;
       const calendar = activeWorld.calendar;
-      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceWorld(activeWorld, 1); renderTime(); }
+      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { if (await commitChange(() => advanceWorld(activeWorld, 1))) renderTime(); }
     });
-    advanceWeekButton.addEventListener('click', () => {
+    advanceWeekButton.addEventListener('click', async () => {
       if (!activeWorld) return;
       const calendar = activeWorld.calendar;
-      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceWorld(activeWorld, 7); renderTime(); }
+      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { if (await commitChange(() => advanceWorld(activeWorld, 7))) renderTime(); }
     });
     const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
     const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
@@ -483,10 +568,10 @@
           current.textContent = 'Current';
           button.append(current);
         }
-        button.addEventListener('click', () => {
-          if (resolvePage(location.hash, pages) !== 'load-world' || !selectWorld(world.id)) return;
-          location.hash = '#home';
-          renderPage(true);
+        button.addEventListener('click', async () => {
+          if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
+          if (!await commitChange(() => { if (!selectWorld(world.id)) throw new Error('Invalid world'); })) return;
+          if (resolvePage(location.hash, pages) === 'load-world') { location.hash = '#home'; renderPage(true); }
         });
         const actions = document.createElement('div');
         actions.className = 'world-actions';
@@ -506,19 +591,25 @@
           const save = document.createElement('button'); save.type = 'submit'; save.className = 'world-action'; save.textContent = 'Save';
           const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'world-action'; cancel.textContent = 'Cancel';
           controls.append(save,cancel); form.append(field,error,controls);
-          form.addEventListener('submit', event => {
+          form.addEventListener('submit', async event => {
             event.preventDefault();
             if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
-            try { renameWorld(world.id,field.value); renderWorldList(world.id); }
-            catch { error.textContent = 'Enter a world name (1–80 characters).'; error.hidden = false; field.focus(); }
+            let name;
+            try { name = normalizeWorldName(field.value); }
+            catch { error.textContent = 'Enter a world name (1–80 characters).'; error.hidden = false; field.focus(); return; }
+            if (await commitChange(() => { if (!renameWorld(world.id,name)) throw new Error('Invalid world'); })) {
+              if (resolvePage(location.hash, pages) === 'load-world') renderWorldList(world.id);
+            }
           });
           cancel.addEventListener('click', () => renderWorldList(world.id));
           row.replaceChildren(form); field.focus(); field.select();
         });
-        remove.addEventListener('click', () => {
+        remove.addEventListener('click', async () => {
           if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
           if (!window.confirm('Delete "' + world.name + '"? This cannot be undone.')) return;
-          deleteWorld(world.id); renderWorldList(activeWorld?.id);
+          if (!await commitChange(() => { if (!deleteWorld(world.id)) throw new Error('Invalid world'); })) return;
+          if (resolvePage(location.hash, pages) !== 'load-world') return;
+          renderWorldList(activeWorld?.id);
           if (!worlds.size) menuScreens.find(s => s.dataset.menu === 'load-world')?.querySelector('h1')?.focus({preventScroll:true});
         });
         actions.append(rename,remove); row.append(button,actions); worldList.append(row);
@@ -538,18 +629,17 @@
       }
     }
     worldInput.addEventListener('input', () => showWorldError(''));
-    worldForm.addEventListener('submit', event => {
+    worldForm.addEventListener('submit', async event => {
       event.preventDefault();
       if (resolvePage(location.hash, pages) !== 'new-world') return;
       let name;
       try { name = normalizeWorldName(worldInput.value); }
       catch { showWorldError('Enter a world name (1–80 characters).'); worldInput.focus(); return; }
-      activeWorld = addWorld(name);
+      if (!await commitChange(() => { activeWorld = addWorld(name); })) return;
       worldForm.reset();
       showWorldError('');
       renderTime();
-      location.hash = '#home';
-      renderPage(true);
+      if (resolvePage(location.hash, pages) === 'new-world') { location.hash = '#home'; renderPage(true); }
     });
     function syncHeaderHeight() {
       if (!gameHeader.hidden) {
@@ -562,12 +652,20 @@
       observer.observe(gameHeader);
     }
     window.addEventListener('resize', syncHeaderHeight);
-    function renderPage(moveFocus = false) {
+    async function renderPage(moveFocus = false) {
       const key = resolvePage(location.hash, pages);
       if (location.hash && location.hash !== '#' + key) {
         history.replaceState(null, '', '#' + key);
       }
       const isMenu = Object.prototype.hasOwnProperty.call(menuPages, key);
+      if (!isMenu && !activeWorld) {
+        if (!await commitChange(() => ensureActiveWorld())) {
+          if (resolvePage(location.hash, pages) === key) { history.replaceState(null, '', '#menu'); return renderPage(moveFocus); }
+          return;
+        }
+        // Navigation may have changed while waiting for the storage lock.
+        return renderPage(moveFocus);
+      }
       menuView.hidden = !isMenu;
       gameHeader.hidden = isMenu;
       gameShell.hidden = isMenu;
@@ -581,7 +679,6 @@
         window.scrollTo(0, 0);
         return;
       }
-      ensureActiveWorld();
       renderTime();
       const page = pages[key];
       heading.textContent = page.label;
@@ -606,6 +703,7 @@
       }
     }));
     window.addEventListener('hashchange', () => renderPage(true));
+    initializeSave();
     renderPage();
     renderTime();
   </script>
