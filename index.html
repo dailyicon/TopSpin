@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Top Spin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2215%22%20fill%3D%22%23bc4e3f%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d4%22%20stroke-width%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23fff3d4%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%221.3%22%20fill%3D%22%23fff3d4%22%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&amp;family=Lilita+One&amp;display=swap">
   <style>
     :root {
@@ -34,7 +35,7 @@
       font: inherit;
     }
 
-    /* V0.7.3: world creation. */
+    /* V0.7.4: session world selection. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -176,6 +177,13 @@
     .world-form .menu-link:disabled:hover { background: var(--coral); }
     .world-form-error { margin: 0; color: #91372c; font-size: 16px; }
     .world-name { margin: 10px 0 0; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+    .world-list { display: grid; gap: 10px; margin-bottom: 14px; }
+    .world-choice { width: 100%; min-width: 0; text-align: left; cursor: pointer; }
+    .world-choice .world-details { display: grid; gap: 3px; flex: 1; min-width: 0; }
+    .world-choice .world-label { overflow-wrap: anywhere; line-height: 1.15; }
+    .world-choice .world-date { font-size: 15px; font-weight: 400; }
+    .world-choice[aria-current="true"] { border-color: var(--coral); }
+    .menu-screen[data-menu="load-world"] { width: min(100%, 440px); }
   </style>
 </head>
 <body>
@@ -201,14 +209,15 @@
     </section>
     <section class="menu-screen" data-menu="load-world" hidden>
       <h1 class="menu-title subpage" tabindex="-1">Load World</h1>
-      <p class="menu-empty">No saved worlds</p>
+      <p class="menu-empty" id="world-list-empty">No worlds</p>
+      <div class="world-list" id="world-list"></div>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
     <section class="menu-screen" data-menu="menu-settings" hidden>
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.7.3</span>
+    <span class="menu-version">V0.7.4</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -223,7 +232,7 @@
         <button type="button" class="time-button" id="advance-week" aria-label="Advance seven days">+7 Days</button>
       </div>
     </div>
-    <span class="version">V0.7.3</span>
+    <span class="version">V0.7.4</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -288,7 +297,7 @@
         advancingCalendars.delete(state);
       }
     }
-    // One world is instantiated per page session until world management and saving exist.
+    // Worlds are retained independently in memory until persistent saving is introduced.
     const WORLD_SCHEMA_VERSION = 1;
     function normalizeWorldName(value) {
       if (typeof value !== 'string') throw new TypeError('Invalid world name');
@@ -328,8 +337,28 @@
     function worldPhase(world) {
       return world.calendar.completedDays === 0 ? 'pre-launch' : 'active';
     }
-    let activeWorld = createWorld();
-    let explicitlyCreatedWorld = false;
+    const worlds = new Map();
+    let activeWorld = null;
+    function addWorld(name) {
+      const world = createWorld(name);
+      if (worlds.has(world.id)) throw new Error('Duplicate world ID');
+      worlds.set(world.id, world);
+      return world;
+    }
+    function selectWorld(id) {
+      const world = worlds.get(id);
+      if (!validWorld(world)) return false;
+      activeWorld = world;
+      return true;
+    }
+    function ensureActiveWorld() {
+      if (!activeWorld) activeWorld = addWorld('My World');
+      return activeWorld;
+    }
+    function worldDate(world) {
+      const day = world.calendar.completedDays;
+      return day === 0 ? 'Pre-Launch' : dateFormatter.format(dateForDay(day));
+    }
     function advanceWorld(world, days) {
       if (!validWorld(world)) throw new TypeError('Invalid world');
       advanceCalendar(world.calendar, days);
@@ -342,6 +371,7 @@
     const advanceDayButton = document.getElementById('advance-day');
     const advanceWeekButton = document.getElementById('advance-week');
     function renderTime() {
+      if (!activeWorld) return;
       const calendar = activeWorld.calendar;
       const started = worldPhase(activeWorld) === 'active';
       dateLabel.textContent = started ? dateFormatter.format(dateForDay(calendar.completedDays)) : 'Pre-Launch';
@@ -352,14 +382,17 @@
       advanceWeekButton.disabled = calendar.completedDays + 7 > MAX_DAYS;
     }
     beginButton.addEventListener('click', () => {
+      if (!activeWorld) return;
       const calendar = activeWorld.calendar;
       if (!timeControls.hidden && calendar.completedDays === 0) { advanceWorld(activeWorld, 1); renderTime(); advanceDayButton.focus(); }
     });
     advanceDayButton.addEventListener('click', () => {
+      if (!activeWorld) return;
       const calendar = activeWorld.calendar;
       if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceWorld(activeWorld, 1); renderTime(); }
     });
     advanceWeekButton.addEventListener('click', () => {
+      if (!activeWorld) return;
       const calendar = activeWorld.calendar;
       if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceWorld(activeWorld, 7); renderTime(); }
     });
@@ -381,6 +414,40 @@
     const worldForm = document.getElementById('new-world-form');
     const worldInput = document.getElementById('world-name');
     const worldError = document.getElementById('world-form-error');
+    const worldList = document.getElementById('world-list');
+    const worldListEmpty = document.getElementById('world-list-empty');
+    function renderWorldList() {
+      worldList.replaceChildren();
+      worldListEmpty.hidden = worlds.size > 0;
+      for (const world of Array.from(worlds.values()).reverse()) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'menu-link world-choice';
+        button.setAttribute('aria-current', String(world.id === activeWorld?.id));
+        const details = document.createElement('span');
+        details.className = 'world-details';
+        const name = document.createElement('span');
+        name.className = 'world-label';
+        name.textContent = world.name;
+        const date = document.createElement('span');
+        date.className = 'world-date';
+        date.textContent = worldDate(world);
+        details.append(name, date);
+        button.append(details);
+        if (world.id === activeWorld?.id) {
+          const current = document.createElement('span');
+          current.className = 'world-date';
+          current.textContent = 'Current';
+          button.append(current);
+        }
+        button.addEventListener('click', () => {
+          if (resolvePage(location.hash, pages) !== 'load-world' || !selectWorld(world.id)) return;
+          location.hash = '#home';
+          renderPage(true);
+        });
+        worldList.append(button);
+      }
+    }
     function showWorldError(message) {
       worldError.textContent = message;
       worldError.hidden = !message;
@@ -399,11 +466,7 @@
       let name;
       try { name = normalizeWorldName(worldInput.value); }
       catch { showWorldError('Enter a world name (1–80 characters).'); worldInput.focus(); return; }
-      if ((explicitlyCreatedWorld || activeWorld.calendar.completedDays > 0) &&
-          !window.confirm('Replace the current world? Its progress will be lost.')) return;
-      // World selection and persistent storage are separate upcoming features.
-      activeWorld = createWorld(name);
-      explicitlyCreatedWorld = true;
+      activeWorld = addWorld(name);
       worldForm.reset();
       showWorldError('');
       renderTime();
@@ -434,17 +497,20 @@
       for (const screen of menuScreens) screen.hidden = screen.dataset.menu !== key;
       if (isMenu) {
         timeControls.hidden = true;
-        document.title = key === 'menu' ? 'Top Spin' : menuPages[key] + ' | Top Spin';
+        if (key === 'load-world') renderWorldList();
+        document.title = 'Top Spin';
         if (moveFocus) menuScreens.find(screen => !screen.hidden)?.querySelector('h1')?.focus({preventScroll: true});
         window.scrollTo(0, 0);
         return;
       }
+      ensureActiveWorld();
+      renderTime();
       const page = pages[key];
       heading.textContent = page.label;
       worldName.hidden = key !== 'home';
       worldName.textContent = activeWorld.name;
       content.dataset.width = page.width;
-      document.title = page.label + ' | Top Spin';
+      document.title = 'Top Spin';
       for (const link of links) {
         if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
