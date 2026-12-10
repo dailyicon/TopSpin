@@ -35,7 +35,7 @@
       font: inherit;
     }
 
-    /* V0.8.1: selected visual refinements. */
+    /* V0.8.2: menu frame and header button refinements. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -219,19 +219,23 @@
     .rail-list { display: flex; flex-direction: column; min-height: 100%; }
     .rail-list > li { flex-shrink: 0; }
     .rail-list > li:last-child { margin-top: auto; padding-top: 10px; border-top: 1px solid #fff3d455; }
-    .menu-view:has(.menu-screen[data-menu="menu"]:not([hidden])) {
+    .menu-screen[data-menu="menu"] {
+      width: min(100%, 460px);
+      background: var(--teal);
       border: 8px double var(--coral);
+      padding: clamp(20px, 4vw, 44px);
     }
+    .menu-screen[data-menu="menu"] .menu-title { color: var(--espresso); }
     .menu-screen[data-menu="menu"] .menu-links {
-      background: var(--teal); padding: 15px; border: 1px solid #397f79; border-radius: 6px;
+      background: transparent; padding: 0; border: 0; border-radius: 0;
     }
-    .time-button, .menu-link:not(.world-choice), .return-menu, .world-action:not(.icon-action) {
+    .menu-link:not(.world-choice), .world-action:not(.icon-action) {
       border-color: var(--espresso); box-shadow: 2px 3px 0 var(--espresso);
     }
-    .time-button:active:not(:disabled), .menu-link:not(.world-choice):active, .return-menu:active, .world-action:not(.icon-action):active {
+    .menu-link:not(.world-choice):active, .world-action:not(.icon-action):active {
       transform: translate(2px, 3px); box-shadow: none;
     }
-    .time-button:disabled, .menu-link:disabled { box-shadow: none; }
+    .menu-link:disabled { box-shadow: none; }
     .world-list { gap: 7px; }
     .world-row {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
@@ -288,7 +292,7 @@
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.8.1</span>
+    <span class="menu-version">V0.8.2</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -304,7 +308,7 @@
       </div>
     </div>
     <a class="return-menu" href="#menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h14"/></svg><span>Main Menu</span></a>
-    <span class="version">V0.8.1</span>
+    <span class="version">V0.8.2</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
