@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Top Spin</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&amp;family=Lilita+One&amp;display=swap">
   <style>
     :root {
       color-scheme: light;
@@ -12,12 +13,25 @@
       --coral: #bc4e3f;
       --gold: #f9b653;
       --espresso: #382a25;
+      --font-heading: 'Lilita One', Impact, sans-serif;
+      --font-body: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
     }
     html, body {
       min-height: 100%;
       margin: 0;
       background-color: var(--cream);
       color: var(--espresso);
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+    button, input, select, textarea {
+      font: inherit;
     }
   </style>
 </head>
