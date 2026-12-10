@@ -34,7 +34,7 @@
       font: inherit;
     }
 
-    /* V0.7.2: world identity. */
+    /* V0.7.3: world creation. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -167,6 +167,15 @@
     .menu-empty { text-align: center; font-size: 18px; margin: 0 0 22px; }
     .page-heading:focus, .menu-title:focus { outline: none; }
     .menu-version { justify-self: end; margin: 18px 0 0; font-size: 14px; font-weight: 600; }
+    .world-form { display: grid; gap: 14px; margin-bottom: 18px; }
+    .world-form label { font-size: 18px; font-weight: 600; }
+    .world-form input { width: 100%; min-width: 0; padding: 11px 13px; background: var(--cream); color: var(--espresso); border: 1px solid var(--border); border-radius: 5px; font-size: 20px; }
+    .world-form input:focus-visible { outline: 2px solid var(--espresso); outline-offset: 2px; }
+    .world-form .menu-link { justify-content: center; cursor: pointer; width: 100%; }
+    .world-form .menu-link:disabled { opacity: .55; cursor: default; }
+    .world-form .menu-link:disabled:hover { background: var(--coral); }
+    .world-form-error { margin: 0; color: #91372c; font-size: 16px; }
+    .world-name { margin: 10px 0 0; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -177,11 +186,17 @@
         <a class="menu-link primary" href="#home"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg><span>Continue</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
         <a class="menu-link" href="#new-world"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New World</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
         <a class="menu-link" href="#load-world"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 3h9v10H3z M3 7V4h7l2 3h7v3"/></svg><span>Load World</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-        <a class="menu-link" href="#menu-settings"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><span>Settings</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a class="menu-link" href="#menu-settings"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2h3.6l.6 2.5 1.8.8 2.2-1.3 2.5 2.5-1.3 2.2.8 1.8 2.6.7v3.5l-2.6.7-.8 1.8 1.3 2.2-2.5 2.5-2.2-1.3-1.8.8-.6 2.6h-3.6l-.6-2.6-1.8-.8-2.2 1.3-2.5-2.5 1.3-2.2-.8-1.8L1 14.7v-3.5l2.6-.7.8-1.8L3.1 6.5 5.6 4l2.2 1.3 1.8-.8z" transform="translate(1 0) scale(.91)"/><circle cx="12" cy="12" r="3.1"/></svg><span>Settings</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </nav>
     </section>
     <section class="menu-screen" data-menu="new-world" hidden>
       <h1 class="menu-title subpage" tabindex="-1">New World</h1>
+      <form class="world-form" id="new-world-form" novalidate>
+        <label for="world-name">World name</label>
+        <input id="world-name" name="worldName" type="text" maxlength="160" required autocomplete="off">
+        <p class="world-form-error" id="world-form-error" role="alert" hidden></p>
+        <button class="menu-link primary" type="submit" id="create-world">Create World</button>
+      </form>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
     <section class="menu-screen" data-menu="load-world" hidden>
@@ -193,7 +208,7 @@
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.7.2</span>
+    <span class="menu-version">V0.7.3</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -208,7 +223,7 @@
         <button type="button" class="time-button" id="advance-week" aria-label="Advance seven days">+7 Days</button>
       </div>
     </div>
-    <span class="version">V0.7.2</span>
+    <span class="version">V0.7.3</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -220,12 +235,13 @@
           <li><a class="rail-item" href="#songs" aria-label="Songs" title="Songs"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13 M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/></svg></a></li>
           <li><a class="rail-item" href="#albums" aria-label="Albums" title="Albums"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></a></li>
           <li><a class="rail-item" href="#records" aria-label="Records" title="Records"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v8a5 5 0 0 1-10 0z M7 5H3v4a4 4 0 0 0 4 4 M17 5h4v4a4 4 0 0 1-4 4 M12 16v5 M7 21h10"/></svg></a></li>
-          <li><a class="rail-item" href="#settings" aria-label="Settings" title="Settings"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg></a></li>
+          <li><a class="rail-item" href="#settings" aria-label="Settings" title="Settings"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2h3.6l.6 2.5 1.8.8 2.2-1.3 2.5 2.5-1.3 2.2.8 1.8 2.6.7v3.5l-2.6.7-.8 1.8 1.3 2.2-2.5 2.5-2.2-1.3-1.8.8-.6 2.6h-3.6l-.6-2.6-1.8-.8-2.2 1.3-2.5-2.5 1.3-2.2-.8-1.8L1 14.7v-3.5l2.6-.7.8-1.8L3.1 6.5 5.6 4l2.2 1.3 1.8-.8z" transform="translate(1 0) scale(.91)"/><circle cx="12" cy="12" r="3.1"/></svg></a></li>
         </ul>
           </div>
     </nav>
     <main class="site-main" aria-label="Page content">
       <h2 class="page-heading" tabindex="-1">Home</h2>
+      <p class="world-name" id="active-world-name"></p>
       <div class="page-content" data-width="standard"></div>
     </main>
   </div>
@@ -313,6 +329,7 @@
       return world.calendar.completedDays === 0 ? 'pre-launch' : 'active';
     }
     let activeWorld = createWorld();
+    let explicitlyCreatedWorld = false;
     function advanceWorld(world, days) {
       if (!validWorld(world)) throw new TypeError('Invalid world');
       advanceCalendar(world.calendar, days);
@@ -360,6 +377,39 @@
     const links = [...document.querySelectorAll('.rail-item')];
     const content = document.querySelector('.page-content');
     const heading = document.querySelector('.page-heading');
+    const worldName = document.getElementById('active-world-name');
+    const worldForm = document.getElementById('new-world-form');
+    const worldInput = document.getElementById('world-name');
+    const worldError = document.getElementById('world-form-error');
+    function showWorldError(message) {
+      worldError.textContent = message;
+      worldError.hidden = !message;
+      if (message) {
+        worldInput.setAttribute('aria-invalid', 'true');
+        worldInput.setAttribute('aria-describedby', 'world-form-error');
+      } else {
+        worldInput.removeAttribute('aria-invalid');
+        worldInput.removeAttribute('aria-describedby');
+      }
+    }
+    worldInput.addEventListener('input', () => showWorldError(''));
+    worldForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (resolvePage(location.hash, pages) !== 'new-world') return;
+      let name;
+      try { name = normalizeWorldName(worldInput.value); }
+      catch { showWorldError('Enter a world name (1–80 characters).'); worldInput.focus(); return; }
+      if ((explicitlyCreatedWorld || activeWorld.calendar.completedDays > 0) &&
+          !window.confirm('Replace the current world? Its progress will be lost.')) return;
+      // World selection and persistent storage are separate upcoming features.
+      activeWorld = createWorld(name);
+      explicitlyCreatedWorld = true;
+      worldForm.reset();
+      showWorldError('');
+      renderTime();
+      location.hash = '#home';
+      renderPage(true);
+    });
     function syncHeaderHeight() {
       if (!gameHeader.hidden) {
         const height = gameHeader.getBoundingClientRect().height;
@@ -391,6 +441,8 @@
       }
       const page = pages[key];
       heading.textContent = page.label;
+      worldName.hidden = key !== 'home';
+      worldName.textContent = activeWorld.name;
       content.dataset.width = page.width;
       document.title = page.label + ' | Top Spin';
       for (const link of links) {
