@@ -34,7 +34,7 @@
       font: inherit;
     }
 
-    /* V0.7.1: foundation maintenance. */
+    /* V0.7.2: world identity. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -193,7 +193,7 @@
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.7.1</span>
+    <span class="menu-version">V0.7.2</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -208,7 +208,7 @@
         <button type="button" class="time-button" id="advance-week" aria-label="Advance seven days">+7 Days</button>
       </div>
     </div>
-    <span class="version">V0.7.1</span>
+    <span class="version">V0.7.2</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -230,7 +230,7 @@
     </main>
   </div>
   <script>
-    // Navigation and calendar state. No music simulation yet.
+    // Navigation, world identity and calendar state. No music simulation yet.
     const DAY_MS = 86400000;
     const START_MS = Date.UTC(1901, 0, 1);
     // An undated pre-launch state is represented by zero completed days.
@@ -272,7 +272,51 @@
         advancingCalendars.delete(state);
       }
     }
-    const calendar = createCalendar();
+    // One world is instantiated per page session until world management and saving exist.
+    const WORLD_SCHEMA_VERSION = 1;
+    function normalizeWorldName(value) {
+      if (typeof value !== 'string') throw new TypeError('Invalid world name');
+      const name = value.trim();
+      if (!name || Array.from(name).length > 80 || /[\u0000-\u001f\u007f]/.test(name)) {
+        throw new RangeError('World name must contain 1–80 characters');
+      }
+      return name;
+    }
+    function generateWorldId() {
+      if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+    }
+    function createWorld(name = 'My World') {
+      return {
+        schemaVersion: WORLD_SCHEMA_VERSION,
+        id: generateWorldId(),
+        name: normalizeWorldName(name),
+        createdAt: new Date().toISOString(),
+        calendar: createCalendar()
+      };
+    }
+    function validWorld(world) {
+      if (!world || typeof world !== 'object' || world.schemaVersion !== WORLD_SCHEMA_VERSION ||
+          typeof world.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(world.id) ||
+          typeof world.createdAt !== 'string' || !Number.isFinite(Date.parse(world.createdAt)) ||
+          !validCalendar(world.calendar)) return false;
+      try {
+        return new Date(world.createdAt).toISOString() === world.createdAt &&
+          normalizeWorldName(world.name) === world.name;
+      } catch { return false; }
+    }
+    function worldPhase(world) {
+      return world.calendar.completedDays === 0 ? 'pre-launch' : 'active';
+    }
+    let activeWorld = createWorld();
+    function advanceWorld(world, days) {
+      if (!validWorld(world)) throw new TypeError('Invalid world');
+      advanceCalendar(world.calendar, days);
+    }
     const timeControls = document.querySelector('.time-controls');
     const dateLabel = document.getElementById('current-date');
     const chartLabel = document.getElementById('latest-chart');
@@ -281,7 +325,8 @@
     const advanceDayButton = document.getElementById('advance-day');
     const advanceWeekButton = document.getElementById('advance-week');
     function renderTime() {
-      const started = calendar.completedDays > 0;
+      const calendar = activeWorld.calendar;
+      const started = worldPhase(activeWorld) === 'active';
       dateLabel.textContent = started ? dateFormatter.format(dateForDay(calendar.completedDays)) : 'Pre-Launch';
       chartLabel.textContent = calendar.latestChartDay === null ? 'None yet' : dateFormatter.format(dateForDay(calendar.latestChartDay));
       beginButton.hidden = started;
@@ -290,13 +335,16 @@
       advanceWeekButton.disabled = calendar.completedDays + 7 > MAX_DAYS;
     }
     beginButton.addEventListener('click', () => {
-      if (!timeControls.hidden && calendar.completedDays === 0) { advanceCalendar(calendar, 1); renderTime(); advanceDayButton.focus(); }
+      const calendar = activeWorld.calendar;
+      if (!timeControls.hidden && calendar.completedDays === 0) { advanceWorld(activeWorld, 1); renderTime(); advanceDayButton.focus(); }
     });
     advanceDayButton.addEventListener('click', () => {
-      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceCalendar(calendar, 1); renderTime(); }
+      const calendar = activeWorld.calendar;
+      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceWorld(activeWorld, 1); renderTime(); }
     });
     advanceWeekButton.addEventListener('click', () => {
-      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceCalendar(calendar, 7); renderTime(); }
+      const calendar = activeWorld.calendar;
+      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceWorld(activeWorld, 7); renderTime(); }
     });
     const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
     const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
