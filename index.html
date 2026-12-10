@@ -34,7 +34,7 @@
       font: inherit;
     }
 
-    /* V0.7: main menu and menu navigation. */
+    /* V0.7.1: foundation maintenance. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -46,9 +46,9 @@
     body { min-height: 100vh; }
     .site-header {
       position: sticky; top: 0; z-index: 20;
-      height: var(--header-height);
+      min-height: 64px; height: auto;
       display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding: 0 var(--page-padding);
+      gap: 16px; padding: 10px var(--page-padding);
       background: var(--teal); border-bottom: 2px solid var(--coral);
     }
     .brand { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1; }
@@ -60,8 +60,8 @@
     }
     .rail {
       position: sticky; top: var(--header-height); align-self: start;
-      height: calc(100vh - var(--header-height));
-      height: calc(100dvh - var(--header-height));
+      height: max(0px, calc(100vh - var(--header-height)));
+      height: max(0px, calc(100dvh - var(--header-height)));
       width: var(--rail-width); z-index: 10;
       background: var(--coral); color: var(--cream);
     }
@@ -114,25 +114,27 @@
     .time-button:disabled { opacity: .6; cursor: default; }
     .brand, .version { flex-shrink: 0; }
     .version { margin-left: auto; }
-    @media (max-width: 760px) {
+    @media (max-width: 900px) {
       :root { --header-height: 112px; }
-      .site-header { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 36px 1fr; gap: 0 8px; padding-block: 5px; }
+      .site-header { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 8px; padding-block: 8px; min-height: 56px; }
       .brand { grid-column: 1; grid-row: 1; }
       .version { grid-column: 2; grid-row: 1; }
-      .time-controls { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: space-between; gap: 6px; }
+      .time-controls { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
       .time-info { grid-template-columns: minmax(82px, max-content) minmax(90px, max-content); gap: 8px; }
       .time-field + .time-field { padding-left: 8px; }
       .time-field span { font-size: 10px; letter-spacing: .02em; }
       .time-field strong { font-size: 16px; }
       .time-field + .time-field strong { font-size: 15px; }
       :root[data-page="settings"] { --header-height: 56px; }
-      :root[data-page="settings"] .site-header { grid-template-rows: 1fr; }
+      :root[data-page="settings"] .site-header { grid-template-rows: auto; }
       .time-button { padding-inline: 8px; font-size: 14px; }
     }
-    @media (max-width: 420px) {
+    @media (max-width: 480px) {
       :root { --header-height: 148px; }
       .time-controls { flex-wrap: wrap; align-content: center; }
-      .time-info { width: 100%; grid-template-columns: 1fr 1fr; }
+      .time-info { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .time-field { white-space: normal; overflow-wrap: anywhere; }
+      .time-buttons { flex-wrap: wrap; }
     }
 
     /* UI copy rule: use only functional labels, values, necessary instructions
@@ -147,7 +149,7 @@
       min-height: 100vh; min-height: 100dvh; display: grid;
       grid-template-rows: 1fr auto; padding: clamp(20px, 5vw, 48px);
     }
-    .menu-screen { align-self: center; width: min(100%, 340px); margin: 0 auto; }
+    .menu-screen { align-self: center; width: min(100%, 340px); min-width: 0; margin: 0 auto; }
     .menu-title { margin: 0 0 30px; text-align: center; color: var(--coral); font-size: clamp(42px, 8vw, 68px); line-height: 1.05; }
     .menu-title.subpage { font-size: clamp(30px, 5vw, 42px); margin-bottom: 24px; }
     .menu-links { display: grid; gap: 10px; }
@@ -163,13 +165,14 @@
     .menu-link .menu-chevron { margin-left: auto; }
     .menu-back { display: inline-flex; align-items: center; gap: 6px; color: var(--espresso); text-decoration: none; font-size: 17px; font-weight: 600; padding: 8px 0; }
     .menu-empty { text-align: center; font-size: 18px; margin: 0 0 22px; }
+    .page-heading:focus, .menu-title:focus { outline: none; }
     .menu-version { justify-self: end; margin: 18px 0 0; font-size: 14px; font-weight: 600; }
   </style>
 </head>
 <body>
   <main class="menu-view" aria-label="Main menu">
     <section class="menu-screen" data-menu="menu">
-      <h1 class="menu-title">Top Spin</h1>
+      <h1 class="menu-title" tabindex="-1">Top Spin</h1>
       <nav class="menu-links" aria-label="Main menu">
         <a class="menu-link primary" href="#home"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg><span>Continue</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
         <a class="menu-link" href="#new-world"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New World</span><svg class="rail-icon menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -178,19 +181,19 @@
       </nav>
     </section>
     <section class="menu-screen" data-menu="new-world" hidden>
-      <h1 class="menu-title subpage">New World</h1>
+      <h1 class="menu-title subpage" tabindex="-1">New World</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
     <section class="menu-screen" data-menu="load-world" hidden>
-      <h1 class="menu-title subpage">Load World</h1>
+      <h1 class="menu-title subpage" tabindex="-1">Load World</h1>
       <p class="menu-empty">No saved worlds</p>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
     <section class="menu-screen" data-menu="menu-settings" hidden>
-      <h1 class="menu-title subpage">Settings</h1>
+      <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.7</span>
+    <span class="menu-version">V0.7.1</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -205,7 +208,7 @@
         <button type="button" class="time-button" id="advance-week" aria-label="Advance seven days">+7 Days</button>
       </div>
     </div>
-    <span class="version">V0.7</span>
+    <span class="version">V0.7.1</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -222,7 +225,7 @@
           </div>
     </nav>
     <main class="site-main" aria-label="Page content">
-      <h2 class="page-heading">Home</h2>
+      <h2 class="page-heading" tabindex="-1">Home</h2>
       <div class="page-content" data-width="standard"></div>
     </main>
   </div>
@@ -241,21 +244,32 @@
       return new Date(START_MS + (day - 1) * DAY_MS);
     }
     function createCalendar() { return { completedDays: 0, latestChartDay: null }; }
+    const advancingCalendars = new WeakSet();
+    function validCalendar(state) {
+      return state !== null && typeof state === "object" &&
+        Number.isSafeInteger(state.completedDays) && state.completedDays >= 0 && state.completedDays <= MAX_DAYS &&
+        state.latestChartDay === (Math.floor(state.completedDays / 7) * 7 || null);
+    }
     function advanceCalendar(state, days, onDay = () => {}, onChart = () => {}) {
-      if (!Number.isSafeInteger(days) || days < 1 || state.completedDays + days > MAX_DAYS) {
-        throw new RangeError('Invalid time advancement');
+      if (!validCalendar(state) || !Number.isSafeInteger(days) || days < 1 || state.completedDays + days > MAX_DAYS) {
+        throw new RangeError('Invalid calendar or time advancement');
       }
-      for (let i = 0; i < days; i++) {
-        const day = state.completedDays + 1;
-        const date = dateForDay(day);
-        // Future consumption and release processing belongs in the daily hook.
-        onDay(day, date);
-        state.completedDays = day;
-        if (day % 7 === 0) {
-          state.latestChartDay = day;
-          // Future chart calculation belongs in this hook, after daily processing.
-          onChart(day, date);
+      if (typeof onDay !== 'function' || typeof onChart !== 'function') throw new TypeError('Invalid calendar hook');
+      if (advancingCalendars.has(state)) throw new Error('Calendar is already advancing');
+      advancingCalendars.add(state);
+      try {
+        for (let i = 0; i < days; i++) {
+          const day = state.completedDays + 1;
+          const date = dateForDay(day);
+          // Hooks receive the day being processed. Commit calendar metadata only
+          // after both succeed. Future music mutations need their own transaction.
+          onDay(day, new Date(date.getTime()));
+          if (day % 7 === 0) onChart(day, new Date(date.getTime()));
+          state.completedDays = day;
+          state.latestChartDay = Math.floor(day / 7) * 7 || null;
         }
+      } finally {
+        advancingCalendars.delete(state);
       }
     }
     const calendar = createCalendar();
@@ -276,13 +290,13 @@
       advanceWeekButton.disabled = calendar.completedDays + 7 > MAX_DAYS;
     }
     beginButton.addEventListener('click', () => {
-      if (calendar.completedDays === 0) { advanceCalendar(calendar, 1); renderTime(); advanceDayButton.focus(); }
+      if (!timeControls.hidden && calendar.completedDays === 0) { advanceCalendar(calendar, 1); renderTime(); advanceDayButton.focus(); }
     });
     advanceDayButton.addEventListener('click', () => {
-      if (calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceCalendar(calendar, 1); renderTime(); }
+      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { advanceCalendar(calendar, 1); renderTime(); }
     });
     advanceWeekButton.addEventListener('click', () => {
-      if (calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceCalendar(calendar, 7); renderTime(); }
+      if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { advanceCalendar(calendar, 7); renderTime(); }
     });
     const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
     const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
@@ -298,7 +312,18 @@
     const links = [...document.querySelectorAll('.rail-item')];
     const content = document.querySelector('.page-content');
     const heading = document.querySelector('.page-heading');
-    function renderPage() {
+    function syncHeaderHeight() {
+      if (!gameHeader.hidden) {
+        const height = gameHeader.getBoundingClientRect().height;
+        if (height > 0) document.documentElement.style.setProperty('--header-height', Math.ceil(height) + 'px');
+      }
+    }
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(syncHeaderHeight);
+      observer.observe(gameHeader);
+    }
+    window.addEventListener('resize', syncHeaderHeight);
+    function renderPage(moveFocus = false) {
       const key = resolvePage(location.hash, pages);
       if (location.hash && location.hash !== '#' + key) {
         history.replaceState(null, '', '#' + key);
@@ -312,6 +337,7 @@
       if (isMenu) {
         timeControls.hidden = true;
         document.title = key === 'menu' ? 'Top Spin' : menuPages[key] + ' | Top Spin';
+        if (moveFocus) menuScreens.find(screen => !screen.hidden)?.querySelector('h1')?.focus({preventScroll: true});
         window.scrollTo(0, 0);
         return;
       }
@@ -323,8 +349,9 @@
         if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       }
-      document.documentElement.dataset.page = key;
       timeControls.hidden = key === 'settings';
+      syncHeaderHeight();
+      if (moveFocus) heading.focus({preventScroll: true});
       window.scrollTo(0, 0);
     }
     // Avoid redundant history entries when clicking the current page.
@@ -334,7 +361,7 @@
         event.preventDefault();
       }
     }));
-    window.addEventListener('hashchange', renderPage);
+    window.addEventListener('hashchange', () => renderPage(true));
     renderPage();
     renderTime();
   </script>
