@@ -34,7 +34,7 @@
       font: inherit;
     }
 
-    /* V0.4: website shell only. No routes or simulation state. */
+    /* V0.5: website shell and navigation. No simulation state. */
     :root {
       --header-height: 64px;
       --rail-width: 60px;
@@ -77,7 +77,7 @@
     @media (hover: hover) and (pointer: fine) {
       .rail:hover .rail-panel { width: var(--rail-expanded); box-shadow: 5px 0 12px #382a2522; }
     }
-    .rail:focus-within .rail-panel, .rail.is-expanded .rail-panel {
+    .rail:has(:focus-visible) .rail-panel, .rail.is-expanded .rail-panel {
       width: var(--rail-expanded); box-shadow: 5px 0 12px #382a2522;
     }
     .rail:focus-visible { outline: 2px solid var(--espresso); outline-offset: -3px; }
@@ -87,9 +87,20 @@
       padding: 10px 13px; border-radius: 5px; white-space: nowrap;
       font-size: 18px; font-weight: 500; color: inherit;
     }
-    .rail-item.home { background: var(--cream); color: var(--coral); }
+    .rail-item[aria-current="page"] { background: var(--cream); color: var(--coral); }
     .rail-icon { width: 22px; height: 22px; flex: 0 0 22px; }
-    .rail-label { flex: 0 0 auto; }
+    .rail-label { flex: 0 0 auto; visibility: hidden; }
+    .rail-item { text-decoration: none; width: 100%; }
+    .rail-item:hover:not([aria-current="page"]) { background: #fff3d426; }
+    .rail-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+    .rail.is-expanded .rail-label, .rail:has(:focus-visible) .rail-label { visibility: visible; }
+    @media (hover: hover) and (pointer: fine) {
+      .rail:hover .rail-label { visibility: visible; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .rail:not(.is-expanded) .rail-label { visibility: hidden; }
+    }
+    .page-heading { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; color: var(--coral); }
     .rail-toggle {
       display: none; margin-top: 10px; border: 1px solid #fff3d488;
       background: transparent; cursor: pointer; text-align: left;
@@ -106,7 +117,7 @@
     }
     @media (hover: none), (pointer: coarse) {
       .rail-toggle { display: flex; }
-      .rail:focus-within:not(.is-expanded) .rail-panel { width: var(--rail-width); box-shadow: none; }
+      .rail:has(:focus-visible):not(.is-expanded) .rail-panel { width: var(--rail-width); box-shadow: none; }
     }
     @media (prefers-reduced-motion: reduce) { .rail-panel { transition: none; } }
   </style>
@@ -114,41 +125,66 @@
 <body>
   <header class="site-header">
     <h1 class="brand">Top Spin</h1>
-    <span class="version">V0.4</span>
+    <span class="version">V0.5</span>
   </header>
   <div class="site-shell">
-    <aside class="rail" tabindex="0" aria-label="Planned navigation — page switching coming later">
+    <nav class="rail" aria-label="Main navigation">
       <div class="rail-panel" id="rail-panel">
         <ul class="rail-list">
-          <li class="rail-item home"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v11H3z M9 21v-7h6v7"/></svg><span class="rail-label">Home</span></li>
-          <li class="rail-item"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12h3v8 M11 20V4h3v16 M18 20V8h3v12"/></svg><span class="rail-label">Charts</span></li>
-          <li class="rail-item"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="rail-label">Artists</span></li>
-          <li class="rail-item"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13 M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/></svg><span class="rail-label">Songs</span></li>
-          <li class="rail-item"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><span class="rail-label">Albums</span></li>
-          <li class="rail-item"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v8a5 5 0 0 1-10 0z M7 5H3v4a4 4 0 0 0 4 4 M17 5h4v4a4 4 0 0 1-4 4 M12 16v5 M7 21h10"/></svg><span class="rail-label">Records</span></li>
-          <li class="rail-item"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><span class="rail-label">Settings</span></li>
+          <li><a class="rail-item" href="#home" aria-label="Home" aria-current="page"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v11H3z M9 21v-7h6v7"/></svg><span class="rail-label">Home</span></a></li>
+          <li><a class="rail-item" href="#charts" aria-label="Charts"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12h3v8 M11 20V4h3v16 M18 20V8h3v12"/></svg><span class="rail-label">Charts</span></a></li>
+          <li><a class="rail-item" href="#artists" aria-label="Artists"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="rail-label">Artists</span></a></li>
+          <li><a class="rail-item" href="#songs" aria-label="Songs"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13 M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/></svg><span class="rail-label">Songs</span></a></li>
+          <li><a class="rail-item" href="#albums" aria-label="Albums"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><span class="rail-label">Albums</span></a></li>
+          <li><a class="rail-item" href="#records" aria-label="Records"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v8a5 5 0 0 1-10 0z M7 5H3v4a4 4 0 0 0 4 4 M17 5h4v4a4 4 0 0 1-4 4 M12 16v5 M7 21h10"/></svg><span class="rail-label">Records</span></a></li>
+          <li><a class="rail-item" href="#settings" aria-label="Settings"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><span class="rail-label">Settings</span></a></li>
         </ul>
-        <button class="rail-toggle" type="button" aria-label="Toggle navigation labels" aria-expanded="false" aria-controls="rail-panel"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="rail-label">Collapse</span></button>
+        <button class="rail-toggle" type="button" aria-label="Toggle navigation labels" aria-expanded="false" aria-controls="rail-panel"><svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="rail-label">Navigation</span></button>
       </div>
-    </aside>
+    </nav>
     <main class="site-main" aria-label="Page content">
-      <div class="page-content" data-width="wide"></div>
+      <div class="page-content" data-width="standard"><h2 class="page-heading">Home</h2></div>
     </main>
   </div>
   <script>
-    // Touch devices have no reliable hover; allow expanding the rail by tapping.
+    // Only navigation state is present in V0.5.
+    const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
+    function resolvePage(hash,pages){const key=hash.slice(1);return Object.prototype.hasOwnProperty.call(pages,key)?key:"home";}
     const rail = document.querySelector('.rail');
     const toggle = document.querySelector('.rail-toggle');
-    toggle.addEventListener('click', () => {
-      const expanded = rail.classList.toggle('is-expanded');
+    const links = [...document.querySelectorAll('.rail-item')];
+    const content = document.querySelector('.page-content');
+    const heading = document.querySelector('.page-heading');
+    function setExpanded(expanded) {
+      rail.classList.toggle('is-expanded', expanded);
       toggle.setAttribute('aria-expanded', String(expanded));
-    });
-    document.addEventListener('pointerdown', event => {
-      if (!rail.contains(event.target)) {
-        rail.classList.remove('is-expanded');
-        toggle.setAttribute('aria-expanded', 'false');
+    }
+    function renderPage() {
+      const key = resolvePage(location.hash, pages);
+      const page = pages[key];
+      if (location.hash && location.hash !== '#' + key) {
+        history.replaceState(null, '', '#' + key);
       }
+      heading.textContent = page.label;
+      content.dataset.width = page.width;
+      document.title = page.label + ' | Top Spin';
+      for (const link of links) {
+        if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      setExpanded(false);
+      window.scrollTo(0, 0);
+    }
+    toggle.addEventListener('click', () => setExpanded(!rail.classList.contains('is-expanded')));
+    document.addEventListener('pointerdown', event => {
+      if (!rail.contains(event.target)) setExpanded(false);
     });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') setExpanded(false);
+    });
+    links.forEach(link => link.addEventListener('click', () => setExpanded(false)));
+    window.addEventListener('hashchange', renderPage);
+    renderPage();
   </script>
 </body>
 </html>
