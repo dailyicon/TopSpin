@@ -25,3 +25,7 @@ Bump all module import and entry asset version queries together. Existing saves 
 ## V0.9.20 maintenance
 
 New and renamed worlds require a visible character. Legacy names remain readable and renameable without changing the save schema. Chart text contrast and active-sidebar hover behavior have regression coverage.
+
+## V0.9.22 song histories
+
+The song profiles display deterministic, fictional histories in a graph and weekly table. The fixed final example week matches the Top Songs sample fixture. These histories do not depend on the world date or modify saves. They will be replaced by actual chart history once the music simulation exists.

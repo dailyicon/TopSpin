@@ -376,3 +376,27 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 .discography-section .catalog-directory:empty { display: none; }
 .discography-empty { margin: 12px 0 0; color: var(--espresso); font-size: 18px; }
 .discography-empty[hidden] { display: none; }
+
+/* Sample song chart history: graph above the weekly table. */
+.song-chart-history { margin-top: 30px; max-width: 1120px; }
+.song-chart-history[hidden] { display: none; }
+.song-history-note { margin: 5px 0 14px; color: #6e5941; font-size: 16px; }
+.song-history-stats { display: flex; flex-wrap: wrap; gap: 16px 44px; margin: 0 0 18px; }
+.song-history-stats dt { font-size: 17px; font-weight: 600; }
+.song-history-stats dd { color: var(--coral); font: 400 30px/1.2 var(--font-heading); margin: 3px 0 0; }
+.song-history-graph { background: #fff8e5; border: 1px solid var(--border); border-radius: 5px; padding: 12px; margin-bottom: 16px; min-width: 0; }
+.history-plot-scroll { overflow-x: auto; }
+.history-plot { display: block; width: 100%; min-width: 340px; height: auto; }
+.history-axis { fill: #6e5941; font: 15px var(--font-body); }
+.history-gridline { stroke: #d7c5a1; stroke-dasharray: 4 4; }
+.history-path { stroke: #bc4e3f; stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.history-dot { fill: #bc4e3f; stroke: #fff8e5; stroke-width: 1.2; }
+.history-dot[data-selected="true"] { fill: #943e31; stroke: #382a25; stroke-width: 2; }
+.history-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 16px; padding-top: 8px; font-size: 17px; font-weight: 600; }
+.history-selection input { width: 100%; accent-color: var(--coral); }
+.history-table { min-width: 350px; }
+.history-table thead th:first-child { text-align: left; }
+.history-table tbody th { white-space: nowrap; font-weight: 600; }
+.history-table tbody tr:first-child { background: #fff8e5; }
+.history-table tbody tr[data-selected="true"] { background: #f9dda4; }
+@media(max-width:480px){ .song-history-stats { gap: 12px 20px; } .song-history-graph { padding: 8px; } .song-history-stats dd { font-size: 26px; } }

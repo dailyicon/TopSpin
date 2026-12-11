@@ -332,8 +332,10 @@ export function sampleChart(kind) {
   const rows = Array.from({length:count},(_,i)=>{
     const rank=i+1, isNew=i%17===5, isReturn=i%31===20&&!isNew;
     const prior=isNew?'NEW':isReturn?'RE':previous[i];
-    const weeks=isNew?1:2+(i*7+rank%3)%39;
+    let weeks=isNew?1:2+(i*7+rank%3)%39;
     const peak=isNew?rank:Math.max(1,Math.min(rank,typeof prior==='number'?prior:rank)-i%7);
+    // A two-week run cannot have a peak better than its only two positions.
+    if(!album&&weeks===2&&typeof prior==='number'&&peak<Math.min(rank,prior))weeks=3;
     const [title,artist]=entries[i];
     return {rank,prior,title,artist,peak,weeks,points:Math.round((album?2400:950)/Math.pow(1+i/9,.72))};
   });

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
 const html=read('index.html'),css=read('styles.css');
-const modules=['calendar','worlds','storage','chart-dates','sample-charts','app'];
+const modules=['calendar','worlds','storage','chart-dates','sample-charts','song-history','app'];
 const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const source=modules.map(m=>strip(read('js/'+m+'.mjs'))).join('\n');
 // Exercise production code with DOM and storage stubs, not a real browser.
@@ -38,7 +38,7 @@ function boot(hash='#menu',store=backing(),db=lockMock()){
   const doc={documentElement:root,title:'Top Spin',querySelector(s){return {'.time-controls':ctrl,'.site-header':head,'.site-shell':shell,'.menu-view':menu,'.page-content':content,'.page-heading':heading}[s];},querySelectorAll(s){return s==='.menu-screen'?screens:links;},getElementById(k){return nodes[k];},createElement:element,createElementNS(ns,tag){return element(tag);}};
   const loc={hash,reload(){}},win={scrollTo(){},addEventListener(){},confirm(){return true;}},history={replaceState(a,b,h){loc.hash=h;}};
   const crypto={randomUUID(){return '00000000-0000-4000-8000-'+String(++uid).padStart(12,'0');}};
-  const api=new Function('document','location','window','history','crypto','localStorage','navigator','indexedDB',source+'\nreturn {renderPage,active:()=>activeWorld,worlds,normalizeWorldName,validWorld,worldNameDuplicated,saveStatus,decodeSave,commitChange,addWorld,renameWorld,selectWorld,advanceWorld,createCalendar,advanceCalendar,chartDateValue,chartDayFromDate,createChartBrowseState,sampleChart,sampleDirectory,sampleArtistRoute};')(doc,loc,win,history,crypto,store,{},db);
+  const api=new Function('document','location','window','history','crypto','localStorage','navigator','indexedDB',source+'\nreturn {renderPage,active:()=>activeWorld,worlds,normalizeWorldName,validWorld,worldNameDuplicated,saveStatus,decodeSave,commitChange,addWorld,renameWorld,selectWorld,advanceWorld,createCalendar,advanceCalendar,chartDateValue,chartDayFromDate,createChartBrowseState,sampleChart,sampleDirectory,sampleArtistRoute,sampleSongHistory,songHistoryStats,chartMovement};')(doc,loc,win,history,crypto,store,{},db);
   return {...api,nodes,loc,store,heading,links,route(k){loc.hash='#'+k;api.renderPage(true);}};
 }
 const id='00000000-0000-4000-8000-999999999999';
@@ -159,5 +159,45 @@ test('every artist discography contains only their catalog releases, with correc
   for(const route of ['home','artists','songs','albums','charts','top-songs','top-albums','records','settings']){
     a.route(route);assert.equal(x['artist-discography'].hidden,true);
   }
+  assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
+});
+
+test('all song histories have consistent peaks, chart weeks, movement and points',()=>{
+  const a=boot('#songs',backing(JSON.stringify(legacy('Alpha',35))));
+  for(const song of a.sampleChart('top-songs')){
+    const rows=a.sampleSongHistory(song.title,song.artist),stats=a.songHistoryStats(rows),last=rows.at(-1);
+    assert.equal(stats.peak,song.peak);assert.equal(stats.weeks,song.weeks);
+    assert.equal(last.rank,song.rank);assert.equal(last.prior,song.prior);assert.equal(last.points,song.points);
+    assert.equal(stats.numberOnes,rows.filter(r=>r.rank===1).length);
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i];if(i)assert.equal(r.day-rows[i-1].day,7);
+      if(r.rank===null){assert.equal(r.points,null);continue;}
+      assert.ok(r.rank>=1&&r.rank<=100&&r.points>0);
+      assert.equal(r.prior,i===0?'NEW':rows[i-1].rank===null?'RE':rows[i-1].rank);
+    }
+  }
+  assert.equal(a.sampleSongHistory('missing','missing').length,0);
+});
+test('song history graph, table and inspector render correctly and never write saves',async()=>{
+  const a=boot('#songs',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
+  for(const song of a.sampleDirectory('songs')){
+    a.route(song.route);
+    const rows=a.sampleSongHistory(song.title,song.artist),stats=a.songHistoryStats(rows);
+    assert.equal(x['song-chart-history'].hidden,false);
+    assert.equal(x['song-history-peak'].textContent,'#'+stats.peak);
+    assert.equal(x['song-history-weeks'].textContent,String(stats.weeks));
+    assert.equal(x['song-history-number-ones'].textContent,String(stats.numberOnes));
+    const graph=x['song-history-graph'].children,svg=graph[0].children[0],controls=graph[1],slider=controls.children[2],table=x['song-history-table'].children[0].children[1].children;
+    assert.equal(svg.tag,'svg');assert.equal(table.length,rows.length);
+    assert.equal(slider.disabled,rows.length===1);
+    assert.equal(svg.children.filter(c=>c.tag==='circle').length,stats.weeks);
+    assert.equal(table.at(-1).dataset.selected,'true');
+    assert.equal(table[0].children[1].textContent,String(rows[0].rank));
+    slider.value='0';await slider.fire('input');assert.equal(table[0].dataset.selected,'true');
+    assert.ok(controls.children[1].textContent.startsWith('#'+rows[0].rank+' ·'));
+    const off=rows.findIndex(r=>r.rank===null);
+    if(off>=0){slider.value=String(off);await slider.fire('input');assert.equal(controls.children[1].textContent,'Off chart');assert.equal(table[off].dataset.selected,'true');}
+  }
+  for(const route of ['home','artists','songs','albums','charts','top-songs','top-albums','records','settings',a.sampleDirectory('artists')[0].route,a.sampleDirectory('albums')[0].route]){a.route(route);assert.equal(x['song-chart-history'].hidden,true);}
   assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
 });
