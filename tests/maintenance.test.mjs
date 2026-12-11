@@ -226,3 +226,16 @@ test('expanded header appears only for songs, with no redundant type label, and 
   assert.match(html,/<div class="song-history-columns">\s*<div id="song-history-graph"[^>]*><\/div>\s*<div id="song-history-table"/);
   assert.equal(a.store.writes,0);
 });
+
+test('main charts use balanced fixed columns and the three main directories use smaller tiles',()=>{
+  assert.match(css,/#sample-chart-table \.sample-chart-table\s*\{[^}]*table-layout:\s*fixed;[^}]*min-width:\s*620px/);
+  const widths=[...css.matchAll(/#sample-chart-table \.sample-chart-table thead th:nth-child\((\d+)\)\s*\{\s*width:\s*(\d+)%/g)].map(m=>[Number(m[1]),Number(m[2])]);
+  assert.deepEqual(widths,[[1,9],[2,11],[3,43],[4,12],[5,12],[6,13]]);
+  assert.equal(widths.reduce((n,w)=>n+w[1],0),100);
+  assert.match(css,/#sample-chart-table \.sample-release\s*\{\s*width:\s*auto;\s*min-width:\s*0/);
+  assert.match(css,/:is\(#artist-directory, #song-directory, #album-directory\)\s*\{\s*grid-template-columns:\s*repeat\(auto-fill, minmax\(0, 120px\)\)/);
+  assert.match(css,/@media\(max-width:420px\)\s*\{\s*:is\(#artist-directory, #song-directory, #album-directory\)\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 120px\)\)/);
+  assert.match(css,/\.catalog-directory\s*\{[^}]*repeat\(auto-fill, minmax\(0, 160px\)\)/);
+  assert.match(css,/\.history-table\s*\{\s*min-width:\s*350px/);
+  assert.match(css,/\.chart-directory\s*\{[^}]*repeat\(auto-fill, minmax\(0, 160px\)\)/);
+});
