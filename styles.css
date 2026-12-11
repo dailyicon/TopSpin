@@ -281,7 +281,7 @@ html::-webkit-scrollbar { display: none; }
 .catalog-title { font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
 .catalog-link:hover .catalog-cover { background: #ad4639; }
 .placeholder-cover { position: relative; overflow: hidden; }
-.placeholder-cover-text { position: absolute; inset-inline: 8%; top: 50%; transform: translateY(-50%); display: block; text-align: center; font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.04; white-space: normal; overflow-wrap: anywhere; text-transform: none; }
+.placeholder-cover-text { position: absolute; inset-inline: 8%; top: 50%; transform: translateY(-50%); display: block; text-align: center; font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.04; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; text-transform: none; }
 .artist-profile-cover { width: 112px; height: 112px; flex: 0 0 112px; display: grid; place-items: center; background: var(--coral); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
 .artist-profile-cover[hidden] { display: none; }
 .discography-heading { margin: 0; color: var(--coral); font-size: 26px; line-height: 1.1; }

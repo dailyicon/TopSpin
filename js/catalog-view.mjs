@@ -20,9 +20,16 @@ export function fitPlaceholderCovers(container) {
     const text=cover.querySelector('.placeholder-cover-text');
     if(!text)continue;
     const base=Math.min(34,Math.floor(width*2.4)/10);
+    // With emergency word breaking disabled, a long word may overflow
+    // horizontally. Measure the real text (not just its fixed-width box).
+    // Fit the whole name at one font size, allowing breaks between words.
+    const range=document.createRange();
+    range.selectNodeContents(text);
     const size=fittingTitleSize(base,px=>{
       text.style.fontSize=px+'px';
-      return text.getBoundingClientRect().height<=height*.84;
+      const box=text.getBoundingClientRect();
+      const ink=range.getBoundingClientRect();
+      return ink.width<=box.width+.01 && box.height<=height*.84;
     });
     text.style.fontSize=size+'px';
   }

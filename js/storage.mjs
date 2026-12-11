@@ -1,4 +1,4 @@
-import { worlds, activeWorld, validWorld, restoreWorlds } from './worlds.mjs?v=0.9.39';
+import { worlds, activeWorld, validWorld, restoreWorlds } from './worlds.mjs?v=0.9.40';
 export const SAVE_KEY = 'topspin:worlds:v1';
 const SAVE_SCHEMA_VERSION = 1;
 let savedRaw = null, blocked = null, committing = false, lockDB = null;

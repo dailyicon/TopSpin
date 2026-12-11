@@ -20,3 +20,5 @@ index.html/styles.css: shell. js/calendar.mjs: UTC calendar and Monday chart mil
 `js/test-catalog.mjs`: temporary roster and 200-title resource. `js/releases.mjs`: deterministic release model and bounded replay validation. Calendar milestones are retained but no rankings exist yet.
 
 `js/catalog-view.mjs`: name-only artist directory and placeholder artwork adapted from the archived design. Keep internal simulation metadata hidden unless explicitly requested.
+
+V0.9.40: artwork names wrap between words only; the entire name shrinks uniformly to fit both measured text width and height. No changes to releases or saves.

@@ -187,3 +187,33 @@ test('artist grid displays only names, links to real artist profiles, and song t
   assert.equal(a.active().simulation.artists[0].type,'Solo');
   assert.equal(a.active().simulation.songs[0].id,'0001');
 });
+
+test('placeholder artwork shrinks the entire name instead of splitting long words',()=>{
+  const module=strip(read('js/catalog-view.mjs'));
+  const makeFit=new Function('document',module+'\nreturn fitPlaceholderCovers;');
+  // Geometry mock: 100px square, 84px text area; words measured at
+  // 0.6em per character, wrapped only at spaces.
+  for(const name of ['Madonna','One Direction','Michael Jackson','A Very Long Artist Name']){
+    const text={style:{fontSize:'24px'},getBoundingClientRect(){
+      const px=parseFloat(this.style.fontSize),words=name.split(' '),lineWidths=[];
+      let line=0;
+      for(const word of words){
+        const w=word.length*px*.6;
+        if(line&&line+px*.6+w>84){lineWidths.push(line);line=w;}else line+=line?px*.6+w:w;
+      }
+      lineWidths.push(line);return {width:84,height:lineWidths.length*px*1.04,inkWidth:Math.max(...lineWidths)};
+    }};
+    const cover={clientWidth:100,clientHeight:100,querySelector(){return text;}};
+    const document={createRange(){return {selectNodeContents(){},getBoundingClientRect(){return {width:text.getBoundingClientRect().inkWidth};}};}};
+    makeFit(document)({querySelectorAll(){return [cover];}});
+    const px=parseFloat(text.style.fontSize),box=text.getBoundingClientRect();
+    assert.ok(box.inkWidth<=84.01);assert.ok(box.height<=84);assert.ok(px<=24);
+    if(name==='Madonna'||name==='One Direction')assert.ok(px<24);
+    if(px<24){text.style.fontSize=(px+.1)+'px';const next=text.getBoundingClientRect();assert.ok(next.inkWidth>84.01||next.height>84);}
+  }
+  const rule=css.match(/\.placeholder-cover-text\s*\{[^}]*\}/)[0];
+  assert.match(rule,/overflow-wrap:\s*normal/);
+  assert.match(rule,/word-break:\s*normal/);
+  assert.match(rule,/hyphens:\s*none/);
+  assert.match(rule,/text-align:\s*center/);
+});

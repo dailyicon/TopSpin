@@ -17,3 +17,6 @@ Sort discographies by commercial success (metric undecided); more charts eventua
 
 ## Restoration
 Inspect archived index.html, styles.css, js/app.mjs, js/sample-charts.mjs, js/song-history.mjs, js/chart-dates.mjs, tests and README. Restore UI features one at a time with actual entity IDs and real chart records; do not use fictional sample names/history as live simulation data. Preserve current saves and any future simulation state; add tests for real records.
+
+## Later artwork refinement (V0.9.40)
+Keep words intact on placeholder covers. Measure the actual rendered text width and height, reduce the entire name to one common font size until it fits, wrap only between words, and center the result. Do not use emergency mid-word breaking. The active catalog-view.mjs implements this improvement over the frozen archive.
