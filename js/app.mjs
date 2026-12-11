@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.42';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.42';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.42';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.43';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.43';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.43';
 
-import { artistForViewRoute, renderArtistGrid, fillPlaceholderCover, fitPlaceholderCovers } from './catalog-view.mjs?v=0.9.42';
+import { artistForViewRoute, renderArtistGrid, renderSongGrid, songForViewRoute, artistViewRoute, fillPlaceholderCover, fitPlaceholderCovers } from './catalog-view.mjs?v=0.9.43';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -62,7 +62,7 @@ function resolvePage(hash,pages) {
   if(['hot-100','hot-200','top-songs','top-albums'].includes(key))return 'charts';
   if(Object.prototype.hasOwnProperty.call(pages,key)||Object.prototype.hasOwnProperty.call(menuPages,key))return key;
   if(key.startsWith('artist/'))return artistForViewRoute(activeWorld?.simulation,key)?key:'artists';
-  if(key.startsWith('song/'))return 'songs';
+  if(key.startsWith('song/'))return songForViewRoute(activeWorld?.simulation,key)?key:'songs';
   if(key.startsWith('album/'))return 'albums';
   return 'menu';
 }
@@ -232,33 +232,19 @@ if(document.fonts){
   document.fonts.ready.then(refitArtwork);
   document.fonts.addEventListener?.('loadingdone',refitArtwork);
 }
-function renderTestCatalog(key,artist=null){
+function renderCatalog(key,artist=null,songView=null){
   content.replaceChildren();
   const state=activeWorld.simulation;
   if(key==='artists'){renderArtistGrid(content,state.artists);return;}
+  if(songView){
+    const name=document.createElement('a');name.className='song-profile-artist';name.textContent=songView.artist.name;name.setAttribute('href','#'+artistViewRoute(songView.artist));
+    content.append(name);return;
+  }
   if(key!=='songs'&&!artist)return;
-  const artistsById=new Map(state.artists.map(a=>[a.id,a.name]));
-  const songs=artist?state.songs.filter(s=>s.primaryArtistId===artist.id):state.songs;
   if(artist){
     const label=document.createElement('h3');label.className='discography-heading';label.textContent='Songs';content.append(label);
   }
-  if(!songs.length)return;
-  const wrapper=document.createElement('div');wrapper.className='test-catalog-scroll';
-  wrapper.setAttribute('role','region');wrapper.setAttribute('aria-label','Released songs');wrapper.tabIndex=0;
-  const table=document.createElement('table');table.className='test-catalog-table';
-  const head=document.createElement('thead'),header=document.createElement('tr'),body=document.createElement('tbody');
-  for(const label of artist?['Song','Release date']:['Song','Artist','Release date']){
-    const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);
-  }
-  head.append(header);table.append(head);
-  for(const song of songs){
-    const date=dateFormatter.format(new Date(song.releaseDate+'T00:00:00Z'));
-    const row=document.createElement('tr');
-    const values=artist?[song.title,date]:[song.title,artistsById.get(song.primaryArtistId),date];
-    for(const value of values){const td=document.createElement('td');td.textContent=String(value);row.append(td);}
-    body.append(row);
-  }
-  table.append(body);wrapper.append(table);content.append(wrapper);
+  renderSongGrid(content,state,artist);
 }
 function renderPage(moveFocus=false,focusId=null,refresh=false){
   let key=resolvePage(location.hash,pages);
@@ -290,16 +276,17 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
     return;
   }
   renderTime();
-  const artist=artistForViewRoute(activeWorld.simulation,key);
-  const page=artist?{label:artist.name,width:'wide',parent:'artists'}:pages[key];
+  const artist=artistForViewRoute(activeWorld.simulation,key),songView=songForViewRoute(activeWorld.simulation,key);
+  const page=artist?{label:artist.name,width:'wide',parent:'artists'}:songView?{label:songView.song.title,width:'wide',parent:'songs'}:pages[key];
   heading.textContent = page.label;
-  artistProfileCover.hidden=!artist;
+  artistProfileCover.hidden=!artist&&!songView;
   pageTitleRow.dataset.artistProfile=String(!!artist);
-  if(artist)fillPlaceholderCover(artistProfileCover,artist.name);
+  pageTitleRow.dataset.songProfile=String(!!songView);
+  if(artist||songView)fillPlaceholderCover(artistProfileCover,page.label);
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;
-  renderTestCatalog(key,artist);
+  renderCatalog(key,artist,songView);
   refitArtwork();
   document.title = 'Top Spin';
   for (const link of links) {

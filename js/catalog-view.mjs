@@ -59,3 +59,29 @@ export function renderArtistGrid(container,artists){
   }
   container.append(grid);
 }
+
+export function songViewRoute(song,artist){return 'song/'+encodeURIComponent(artist.name)+'/'+encodeURIComponent(song.title);}
+export function songForViewRoute(state,key){
+  if(!state||!key.startsWith('song/'))return null;
+  const artists=new Map(state.artists.map(a=>[a.id,a]));
+  const song=state.songs.find(s=>songViewRoute(s,artists.get(s.primaryArtistId))===key);
+  return song?{song,artist:artists.get(song.primaryArtistId)}:null;
+}
+export function renderSongGrid(container,state,artist=null){
+  const artists=new Map(state.artists.map(a=>[a.id,a]));
+  const songs=state.songs.filter(s=>!artist||s.primaryArtistId===artist.id).sort((a,b)=>artistOrder.compare(a.title,b.title)||artistOrder.compare(artists.get(a.primaryArtistId).name,artists.get(b.primaryArtistId).name)||a.id.localeCompare(b.id));
+  if(!songs.length)return;
+  const grid=document.createElement('div');grid.className='catalog-directory'+(artist?' discography-grid':'');grid.setAttribute('aria-label','Songs');
+  for(const song of songs){
+    const owner=artists.get(song.primaryArtistId);
+    const tile=document.createElement('div');tile.className='catalog-tile';
+    const link=document.createElement('a');link.className='catalog-link';link.setAttribute('href','#'+songViewRoute(song,owner));
+    const title=document.createElement('span');title.className='catalog-title';title.textContent=song.title;
+    link.append(sampleArtwork(song.title,'catalog-cover'),title);tile.append(link);
+    if(!artist){
+      const name=document.createElement('a');name.className='catalog-artist';name.setAttribute('href','#'+artistViewRoute(owner));name.textContent=owner.name;tile.append(name);
+    }
+    grid.append(tile);
+  }
+  container.append(grid);
+}

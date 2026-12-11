@@ -1,4 +1,4 @@
-import { dateForDay, MAX_DAYS } from './calendar.mjs?v=0.9.42';
+import { dateForDay, MAX_DAYS } from './calendar.mjs?v=0.9.43';
 
 // Historical chart browsing is view state, never simulation or save state.
 // null means follow the newest published chart week.

@@ -265,15 +265,6 @@ body { min-height: 100vh; }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 
-/* Minimal inspection tables for simulation development; archived UI stays separate. */
-.test-catalog-scroll { margin-top: 20px; max-width: 810px; overflow-x: auto; border: 1px solid var(--border); border-radius: 5px; }
-.test-catalog-table { border-collapse: collapse; width: 100%; text-align: left; background: #fff8e5; font-size: 16px; }
-.test-catalog-table th { background: var(--teal); font-weight: 700; white-space: nowrap; }
-.test-catalog-table th, .test-catalog-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
-.test-catalog-table tbody tr:nth-child(even) { background: #f5e8c9; }
-.test-catalog-table td:last-child { white-space: nowrap; }
-.test-catalog-table tbody tr:last-child td { border-bottom: 0; }
-
 /* Restore the archived artist directory using actual simulation artists. */
 .catalog-tile { min-width: 0; }
 .catalog-link { display: flex; flex-direction: column; gap: 8px; color: var(--espresso); text-decoration: none; min-width: 0; }
@@ -295,4 +286,20 @@ html::-webkit-scrollbar { display: none; }
 @media(max-width:420px) {
   .catalog-directory { grid-template-columns: repeat(2,minmax(0,120px)); gap: 18px 12px; }
   .artist-profile-cover { width: 80px; height: 80px; flex-basis: 80px; }
+}
+
+/* Released songs share the artist directory's artwork design. */
+.catalog-artist { display:block; color:#806b52; font-size:16px; line-height:1.2; margin-top:3px; text-decoration:none; overflow-wrap:anywhere; text-transform:none; }
+.catalog-artist:hover { color:var(--coral); text-decoration:underline; }
+.catalog-artist:focus-visible,.song-profile-artist:focus-visible { outline:2px solid var(--espresso); outline-offset:4px; border-radius:4px; }
+.discography-grid { grid-template-columns:repeat(auto-fill,minmax(0,160px)); gap:24px 18px; margin-top:14px; }
+.discography-grid .catalog-title { font-size:20px; }
+.page-title-row[data-song-profile="true"] .page-heading { text-transform:none; }
+.page-title-row[data-song-profile="true"] .artist-profile-cover { width:144px; height:144px; flex-basis:144px; }
+.song-profile-artist { display:inline-block; color:#6e5941; font-weight:600; margin-top:8px; text-decoration:none; }
+.song-profile-artist:hover { text-decoration:underline; }
+@media(max-width:600px) {
+  .page-title-row[data-song-profile="true"] .artist-profile-cover { width:104px; height:104px; flex-basis:104px; }
+  .discography-grid { grid-template-columns:repeat(auto-fill,minmax(0,120px)); gap:18px 12px; }
+  .discography-grid .catalog-title { font-size:18px; }
 }

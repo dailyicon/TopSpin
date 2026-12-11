@@ -136,7 +136,7 @@ test('new world starts with ten artists and no songs; launch and weekly advance 
   a.route('artists');assert.equal(a.active().simulation.artists.length,10);assert.equal(a.content.children[0].children.length,10);
   a.route('songs');assert.equal(a.content.children.length,0);
   await x['begin-simulation'].fire('click');assert.equal(a.active().simulation.songs.length,10);
-  assert.equal(a.content.children[0].children[0].children[1].children.length,10);
+  assert.equal(a.content.children[0].children.length,10);
   assert.ok(a.active().simulation.songs.every(s=>s.releaseDate==='1901-01-01'));
   const first=JSON.stringify(a.active().simulation),raw=a.store.raw;
   const reloaded=boot('#songs',backing(raw));assert.equal(JSON.stringify(reloaded.active().simulation),first);
@@ -157,7 +157,7 @@ test('legacy worlds receive deterministic test history without resetting date or
   const bad=backing(JSON.stringify(damaged)),c=boot('#home',bad);assert.equal(c.saveStatus().blocked,'corrupt');assert.equal(bad.writes,0);
 });
 
-test('artist grid displays only names, links to real artist profiles, and song table omits IDs',async()=>{
+test('artist and song grids display actual identities without internal metadata',async()=>{
   const a=boot('#artists',backing(JSON.stringify(legacy('View test',0))));
   const artists=[...a.active().simulation.artists].sort((x,y)=>x.name.localeCompare(y.name,'en-US'));
   const grid=a.content.children[0];assert.equal(grid.className,'catalog-directory');
@@ -175,12 +175,29 @@ test('artist grid displays only names, links to real artist profiles, and song t
   }
   a.route('songs');assert.equal(a.nodes['artist-profile-cover'].hidden,true);
   await a.nodes['begin-simulation'].fire('click');
-  const table=a.content.children[0].children[0];
-  assert.deepEqual(table.children[0].children[0].children.map(c=>c.textContent),['Song','Artist','Release date']);
-  assert.equal(table.children[1].children.length,10);
-  for(const row of table.children[1].children)assert.equal(row.children.length,3);
-  a.route('artist/ABBA');assert.equal(a.content.children[1].children[0].children[1].children.length,1);
-  assert.equal(a.content.children[1].children[0].children[1].children[0].children.length,2);
+  const songGrid=a.content.children[0];
+  assert.equal(songGrid.className,'catalog-directory');
+  assert.equal(songGrid.children.length,10);
+  const released=[...a.active().simulation.songs].sort((x,y)=>x.title.localeCompare(y.title,'en-US')||a.active().simulation.artists.find(z=>z.id===x.primaryArtistId).name.localeCompare(a.active().simulation.artists.find(z=>z.id===y.primaryArtistId).name,'en-US'));
+  for(let i=0;i<released.length;i++){
+    const song=released[i],artist=a.active().simulation.artists.find(z=>z.id===song.primaryArtistId),tile=songGrid.children[i],link=tile.children[0];
+    assert.equal(tile.children.length,2);
+    assert.equal(link.children[0].children[0].textContent,song.title);
+    assert.equal(link.children[1].textContent,song.title);
+    assert.equal(tile.children[1].textContent,artist.name);
+    assert.equal(tile.children[1].attrs.href,'#artist/'+encodeURIComponent(artist.name));
+    a.route(link.attrs.href.slice(1));assert.equal(a.heading.textContent,song.title);
+    assert.equal(a.nodes['artist-profile-cover'].hidden,false);
+    assert.equal(a.content.children[0].textContent,artist.name);
+    assert.equal(a.links.find(l=>l.attrs.href==='#songs').attrs['aria-current'],'location');
+  }
+  a.route('artist/ABBA');
+  const discography=a.content.children[1];
+  assert.equal(discography.className,'catalog-directory discography-grid');
+  assert.equal(discography.children.length,1);
+  assert.equal(discography.children[0].children.length,1);
+  assert.equal(discography.children[0].children[0].children[1].textContent,a.active().simulation.songs.find(s=>s.primaryArtistId==='0007').title);
+  assert.ok(!css.includes('.test-catalog-table'));
   assert.equal(a.active().simulation.artists[0].id,'0001');
   assert.equal(a.active().simulation.artists[0].genderComposition,'Female');
   assert.equal(a.active().simulation.artists[0].memberCount,1);
@@ -229,7 +246,7 @@ test('retiring the temporary scoring experiment preserves existing release saves
   assert.equal(store.raw,raw);assert.equal(store.writes,0);
   b.route('charts');assert.equal(b.content.children.length,0);
   for(const route of ['top-songs','hot-100']){b.route(route);assert.equal(b.loc.hash,'#charts');assert.equal(b.content.children.length,0);}
-  b.route('songs');assert.equal(b.content.children[0].children[0].children[1].children.length,prior.simulation.songs.length);
+  b.route('songs');assert.equal(b.content.children[0].children.length,prior.simulation.songs.length);
   b.route('artist/ABBA');assert.equal(b.heading.textContent,'ABBA');
   a.route('songs');b.route('songs');
   await a.nodes['advance-week'].fire('click');await b.nodes['advance-week'].fire('click');
