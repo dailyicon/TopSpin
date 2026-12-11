@@ -458,3 +458,7 @@ html::-webkit-scrollbar { display: none; }
 .history-table tbody th { font-size: 14px; }
 .history-axis-date { font-size: 13px; }
 .history-table thead th:nth-child(3) { text-align: center; }
+
+/* Chart titles fit a single line without affecting profile or directory titles. */
+#sample-chart-table .sample-release-details { flex: 1 1 0; min-width: 0; }
+#sample-chart-table .sample-title { white-space: nowrap; overflow-wrap: normal; }

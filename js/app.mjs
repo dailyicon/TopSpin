@@ -1,9 +1,9 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.29';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.29';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.29';
-import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.29';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.29';
-import { renderSongHistory } from './song-history.mjs?v=0.9.29';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.30';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.30';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.30';
+import { renderSampleChart, fitSampleChartTitles, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.30';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.30';
+import { renderSongHistory } from './song-history.mjs?v=0.9.30';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -292,11 +292,25 @@ function syncHeaderHeight() {
     if (height > 0) document.documentElement.style.setProperty('--header-height', Math.ceil(height) + 'px');
   }
 }
+function refitChartTitles(){
+  if(!sampleChartPanel.hidden&&!gameShell.hidden)fitSampleChartTitles(sampleChartTable);
+}
 if (typeof ResizeObserver === 'function') {
   const observer = new ResizeObserver(syncHeaderHeight);
   observer.observe(gameHeader);
+  let lastChartWidth=-1;
+  const chartObserver=new ResizeObserver(entries=>{
+    const width=entries[0]?.contentRect.width;
+    if(width!==lastChartWidth){lastChartWidth=width;refitChartTitles();}
+  });
+  chartObserver.observe(sampleChartTable);
 }
 window.addEventListener('resize', syncHeaderHeight);
+window.addEventListener('resize', refitChartTitles);
+if(document.fonts){
+  document.fonts.ready.then(refitChartTitles);
+  document.fonts.addEventListener?.('loadingdone',refitChartTitles);
+}
 function renderPage(moveFocus=false,focusId=null,refresh=false){
   let key=resolvePage(location.hash,pages);
   if(!Object.prototype.hasOwnProperty.call(menuPages,key)&&!activeWorld){
@@ -373,6 +387,7 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
       renderSampleChart(sampleChartTable,key);
       renderedSampleChart = key;
     }
+    refitChartTitles();
   }
   document.title = 'Top Spin';
   for (const link of links) {

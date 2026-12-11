@@ -364,6 +364,38 @@ function sampleArtwork() {
   }
   cover.append(svg);return cover;
 }
+// Find the largest fitting font size on a 0.1px grid, measured with the
+// actual browser font. Keep the original size whenever it already fits.
+export function fittingTitleSize(baseSize,fits) {
+  if(fits(baseSize))return baseSize;
+  let lo=1,hi=Math.max(1,Math.floor(baseSize*10)),best=1;
+  while(lo<=hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(fits(mid/10)){best=mid;lo=mid+1;}else hi=mid-1;
+  }
+  return best/10;
+}
+export function fitSampleChartTitles(container) {
+  if(!container.querySelectorAll||typeof window.getComputedStyle!=='function')return;
+  const titles=Array.from(container.querySelectorAll('.sample-title'));
+  // Reset first so a wider window can restore each title's original size.
+  for(const title of titles)title.style.removeProperty('font-size');
+  for(const title of titles){
+    const available=title.getBoundingClientRect().width;
+    if(available<=0)continue;
+    const base=Number.parseFloat(window.getComputedStyle(title).fontSize);
+    if(!Number.isFinite(base)||base<=0)continue;
+    // Range geometry measures the text, including fractional pixel widths,
+    // rather than relying on rounded scrollWidth/clientWidth values.
+    const range=document.createRange();range.selectNodeContents(title);
+    const size=fittingTitleSize(base,px=>{
+      title.style.fontSize=px+'px';
+      return range.getBoundingClientRect().width<=available;
+    });
+    if(size===base)title.style.removeProperty('font-size');
+    else title.style.fontSize=size+'px';
+  }
+}
 export function renderSampleChart(container,kind) {
   const album=kind==='top-albums';
   const rows=sampleChart(kind);

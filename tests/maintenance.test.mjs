@@ -38,7 +38,7 @@ function boot(hash='#menu',store=backing(),db=lockMock()){
   const doc={documentElement:root,title:'Top Spin',querySelector(s){return {'.time-controls':ctrl,'.site-header':head,'.site-shell':shell,'.menu-view':menu,'.page-content':content,'.page-heading':heading}[s];},querySelectorAll(s){return s==='.menu-screen'?screens:links;},getElementById(k){return nodes[k];},createElement:element,createElementNS(ns,tag){return element(tag);}};
   const loc={hash,reload(){}},win={scrollTo(){},addEventListener(){},confirm(){return true;}},history={replaceState(a,b,h){loc.hash=h;}};
   const crypto={randomUUID(){return '00000000-0000-4000-8000-'+String(++uid).padStart(12,'0');}};
-  const api=new Function('document','location','window','history','crypto','localStorage','navigator','indexedDB',source+'\nreturn {renderPage,active:()=>activeWorld,worlds,normalizeWorldName,validWorld,worldNameDuplicated,saveStatus,decodeSave,commitChange,addWorld,renameWorld,selectWorld,advanceWorld,createCalendar,advanceCalendar,chartDateValue,chartDayFromDate,createChartBrowseState,sampleChart,sampleDirectory,sampleArtistRoute,sampleSongHistory,songHistoryStats,chartMovement};')(doc,loc,win,history,crypto,store,{},db);
+  const api=new Function('document','location','window','history','crypto','localStorage','navigator','indexedDB',source+'\nreturn {renderPage,active:()=>activeWorld,worlds,normalizeWorldName,validWorld,worldNameDuplicated,saveStatus,decodeSave,commitChange,addWorld,renameWorld,selectWorld,advanceWorld,createCalendar,advanceCalendar,chartDateValue,chartDayFromDate,createChartBrowseState,sampleChart,sampleDirectory,sampleArtistRoute,sampleSongHistory,songHistoryStats,chartMovement,fittingTitleSize,fitSampleChartTitles};')(doc,loc,win,history,crypto,store,{},db);
   return {...api,nodes,loc,store,heading,links,route(k){loc.hash='#'+k;api.renderPage(true);}};
 }
 const id='00000000-0000-4000-8000-999999999999';
@@ -266,4 +266,22 @@ test('compact main chart and simplified song profile layout',()=>{
   assert.match(css,/\.history-table thead th:nth-child\(3\)\s*\{\s*text-align:\s*center/);
   assert.match(css,/\.history-table tbody th\s*\{\s*font-size:\s*14px/);
   assert.match(css,/\.time-field strong\s*\{\s*font-size:\s*16px/);
+});
+
+test('single-line title fitting preserves normal size and chooses the largest fitting tenth of a pixel',()=>{
+  const a=boot('#top-songs',backing(JSON.stringify(legacy('Alpha',35))));
+  for(const base of [19,18.5,15.25]){
+    assert.equal(a.fittingTitleSize(base,()=>true),base);
+    for(let i=1;i<Math.floor(base*10);i++){
+      const limit=(i+.45)/10;
+      const actual=a.fittingTitleSize(base,size=>size<=limit);
+      assert.equal(actual,i/10);
+    }
+  }
+  assert.equal(a.fittingTitleSize(19,size=>size*35<=270),7.7);
+  assert.match(css,/#sample-chart-table \.sample-title\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(css,/#sample-chart-table \.sample-release-details\s*\{[^}]*flex:\s*1 1 0/);
+  assert.match(read('js/app.mjs'),/document\.fonts\.ready\.then\(refitChartTitles\)/);
+  assert.match(read('js/app.mjs'),/chartObserver\.observe\(sampleChartTable\)/);
+  assert.equal(a.store.writes,0);
 });
