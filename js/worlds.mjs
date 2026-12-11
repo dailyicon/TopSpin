@@ -1,0 +1,88 @@
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs';
+
+// World identity and the in-memory collection. Storage commits changes separately.
+const WORLD_SCHEMA_VERSION = 1;
+export function normalizeWorldName(value) {
+  if (typeof value !== 'string') throw new TypeError('Invalid world name');
+  const name = value.trim();
+  if (!name || Array.from(name).length > 80 || /[\u0000-\u001f\u007f]/.test(name)) {
+    throw new RangeError('World name must contain 1–80 characters');
+  }
+  return name;
+}
+function generateWorldId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+}
+export function createWorld(name = 'My World') {
+  return {
+    schemaVersion: WORLD_SCHEMA_VERSION,
+    id: generateWorldId(),
+    name: normalizeWorldName(name),
+    createdAt: new Date().toISOString(),
+    calendar: createCalendar()
+  };
+}
+export function validWorld(world) {
+  if (!world || typeof world !== 'object' || world.schemaVersion !== WORLD_SCHEMA_VERSION ||
+      typeof world.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(world.id) ||
+      typeof world.createdAt !== 'string' || !Number.isFinite(Date.parse(world.createdAt)) ||
+      !validCalendar(world.calendar)) return false;
+  try {
+    return new Date(world.createdAt).toISOString() === world.createdAt &&
+      normalizeWorldName(world.name) === world.name;
+  } catch { return false; }
+}
+export function worldPhase(world) {
+  return world.calendar.completedDays === 0 ? 'pre-launch' : 'active';
+}
+export const worlds = new Map();
+export let activeWorld = null;
+export function addWorld(name) {
+  const world = createWorld(name);
+  if (worlds.has(world.id)) throw new Error('Duplicate world ID');
+  worlds.set(world.id, world);
+  return world;
+}
+export function selectWorld(id) {
+  const world = worlds.get(id);
+  if (!validWorld(world)) return false;
+  activeWorld = world;
+  return true;
+}
+export function renameWorld(id, name) {
+  const world = worlds.get(id);
+  if (!validWorld(world)) return false;
+  world.name = normalizeWorldName(name);
+  return true;
+}
+export function deleteWorld(id) {
+  if (!worlds.has(id)) return false;
+  worlds.delete(id);
+  if (activeWorld?.id === id) {
+    activeWorld = Array.from(worlds.values()).at(-1) || null;
+  }
+  return true;
+}
+export function ensureActiveWorld() {
+  if (!activeWorld) activeWorld = addWorld('My World');
+  return activeWorld;
+}
+export function worldDate(world) {
+  const day = world.calendar.completedDays;
+  return day === 0 ? 'Pre-Launch' : dateFormatter.format(dateForDay(day));
+}
+export function advanceWorld(world, days) {
+  if (!validWorld(world)) throw new TypeError('Invalid world');
+  advanceCalendar(world.calendar, days);
+}
+
+export function restoreWorlds(data) {
+  worlds.clear();
+  for (const world of data.worlds) worlds.set(world.id, world);
+  activeWorld = data.activeWorldId === null ? null : worlds.get(data.activeWorldId);
+}

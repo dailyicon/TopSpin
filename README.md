@@ -1,2 +1,17 @@
-# TopSpin
-music sim
+# Top Spin
+
+Static music-industry simulator hosted on GitHub Pages. No build step or runtime dependencies.
+
+## Source layout
+
+- `index.html`: page structure and asset entry points.
+- `styles.css`: design tokens, layout and reusable UI styles.
+- `js/calendar.mjs`: UTC calendar, daily processing and Monday chart milestones.
+- `js/worlds.mjs`: world identity, validation and in-memory collection.
+- `js/storage.mjs`: versioned browser-local saves, write locking and rollback.
+- `js/app.mjs`: navigation, rendering and event handlers.
+- `tests/core.test.mjs`: calendar and world regression tests (Node 22+, run `node --test tests/core.test.mjs`).
+
+## Development rules
+
+Keep changes small and scoped. Use functional interface labels only: no flavor text, taglines, decorative subtitles or redundant descriptions. Preserve existing worlds and the `topspin:worlds:v1` key; explicitly migrate and test any future schema changes. World mutations must use `commitChange` before being presented as successful. Keep simulation logic separate from DOM rendering. Add new systems in dedicated modules and regression tests alongside them. No backups or new gameplay mechanics in this refactor.
