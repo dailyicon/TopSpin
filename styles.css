@@ -264,7 +264,6 @@ body { min-height: 100vh; }
 .chart-directory[hidden] { display: none; }
 .chart-link { display: flex; flex-direction: column; gap: 8px; min-width: 0; color: var(--espresso); text-decoration: none; }
 .chart-cover { aspect-ratio: 1; width: 100%; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
-.chart-cover svg { width: 34%; height: 34%; }
 .chart-label { font-family: var(--font-heading); font-size: 20px; font-weight: 400; line-height: 1.1; overflow-wrap: anywhere; }
 .chart-link:hover .chart-cover { background: #68aea2; }
 .chart-link:hover .chart-label { color: var(--coral); }
@@ -318,13 +317,11 @@ body { min-height: 100vh; }
 .sample-release-layout { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sample-release-details { display: block; min-width: 0; }
 .sample-artwork { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 4px; }
-.sample-artwork svg { width: 55%; height: 55%; }
 
 /* Initial artist profile header; no simulated artist data yet. */
 .page-title-row[data-artist-profile="true"] { display: flex; align-items: center; gap: 20px; }
 .page-title-row[data-artist-profile="true"] .page-heading { min-width: 0; overflow-wrap: anywhere; }
 .artist-profile-cover { width: 112px; height: 112px; flex: 0 0 112px; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
-.artist-profile-cover svg { width: 48%; height: 48%; }
 .artist-profile-cover[hidden] { display: none; }
 a.sample-artist { text-decoration: none; }
 a.sample-artist:hover { text-decoration: underline; color: #943e31; }
@@ -355,7 +352,6 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 .catalog-tile { min-width: 0; }
 .catalog-link { display: flex; flex-direction: column; gap: 8px; color: var(--espresso); text-decoration: none; min-width: 0; }
 .catalog-cover { aspect-ratio: 1; width: 100%; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
-.catalog-cover svg { width: 34%; height: 34%; }
 .catalog-title { font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
 .catalog-artist { display: block; color: #806b52; font-size: 16px; line-height: 1.2; margin-top: 3px; text-decoration: none; overflow-wrap: anywhere; }
 .catalog-link:hover .catalog-cover { background: #68aea2; }
@@ -464,26 +460,23 @@ html::-webkit-scrollbar { display: none; }
 /* Bold all text within the main chart rows, preserving the rank display font. */
 #sample-chart-table .sample-title, #sample-chart-table .sample-artist, #sample-chart-table .sample-movement, #sample-chart-table .sample-number { font-weight: 700; }
 
-/* Chart identity experiments: A (minimal), C (framed), B (oversized).
-   All logos use the site's heading font. The third tile is visual only. */
+/* Framed typography chart identities, using the site's heading font. */
 .chart-cover-songs { background: var(--coral); }
 .chart-cover-albums { background: var(--teal); }
-.chart-cover-artists { background: var(--gold); color: var(--espresso); }
 .chart-logo { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: var(--font-heading); font-weight: 400; line-height: .98; gap: 2px; min-width: 0; }
-.chart-cover-songs .chart-logo { font-size: 34px; }
-.chart-cover-albums { padding: 10px; }
-.chart-cover-albums .chart-logo { border: 2px solid currentColor; border-radius: 3px; font-size: 28px; }
+.chart-cover-songs, .chart-cover-albums { padding: 10px; }
+.chart-cover-songs .chart-logo, .chart-cover-albums .chart-logo { border: 2px solid currentColor; border-radius: 3px; font-size: 28px; }
+.chart-cover-songs .chart-logo::before, .chart-cover-songs .chart-logo::after,
 .chart-cover-albums .chart-logo::before, .chart-cover-albums .chart-logo::after { content: ''; width: 75%; height: 2px; background: currentColor; margin: 5px 0; }
-.chart-cover-artists .chart-logo > span:first-child { font-size: 67px; }
-.chart-cover-artists .chart-logo > span:last-child { font-size: 36px; }
 .chart-directory .chart-label { text-align: center; }
 a.chart-link:hover .chart-cover-songs { background: var(--coral); filter: brightness(.93); }
 a.chart-link:hover .chart-cover-albums { background: var(--teal); filter: brightness(.93); }
-.chart-test-tile:hover .chart-cover { background: var(--gold); }
-.chart-test-tile:hover .chart-label { color: var(--espresso); }
 @media(max-width:420px){
-  .chart-cover-songs .chart-logo { font-size: clamp(20px, 7vw, 34px); }
-  .chart-cover-albums .chart-logo { font-size: clamp(16px, 5.4vw, 28px); }
-  .chart-cover-artists .chart-logo > span:first-child { font-size: clamp(33px, 13vw, 67px); }
-  .chart-cover-artists .chart-logo > span:last-child { font-size: clamp(17px, 7vw, 36px); }
+  .chart-cover-songs .chart-logo, .chart-cover-albums .chart-logo { font-size: clamp(16px, 5.4vw, 28px); }
 }
+
+/* Name-based artwork placeholders. The real title stays outside the artwork
+   as a readable link, even for the small chart thumbnails. */
+.placeholder-cover { position: relative; overflow: hidden; }
+.placeholder-cover-text { position: absolute; inset-inline: 8%; top: 50%; transform: translateY(-50%); display: block; text-align: center; font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.04; white-space: normal; overflow-wrap: anywhere; text-transform: none; }
+.sample-artwork .placeholder-cover-text { font-size: 8px; }

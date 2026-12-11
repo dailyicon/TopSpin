@@ -300,13 +300,44 @@ test('compact main chart preserves the release column width while narrowing nume
   for(const i of [0,1,3,4,5])assert.ok(columns[i]<before[i]);
 });
 
-test('chart logos have distinct colors and the Top Artists artwork test is not a link',()=>{
+
+test('both chart logos share framed typography, retain distinct colors and omit the test tile',()=>{
   assert.match(html,/<a class="chart-link" href="#top-songs"><span class="chart-cover chart-cover-songs">/);
   assert.match(html,/<a class="chart-link" href="#top-albums"><span class="chart-cover chart-cover-albums">/);
-  assert.match(html,/<div class="chart-link chart-test-tile"><span class="chart-cover chart-cover-artists">/);
-  assert.ok(!html.includes('href="#top-artists"'));
+  assert.ok(!html.includes('chart-test-tile'));assert.ok(!html.includes('Top Artists'));
   assert.match(css,/\.chart-cover-songs\s*\{\s*background:\s*var\(--coral\)/);
   assert.match(css,/\.chart-cover-albums\s*\{\s*background:\s*var\(--teal\)/);
-  assert.match(css,/\.chart-cover-artists\s*\{\s*background:\s*var\(--gold\)/);
+  assert.match(css,/\.chart-cover-songs \.chart-logo, \.chart-cover-albums \.chart-logo\s*\{\s*border:\s*2px solid currentColor/);
   assert.match(css,/\.chart-logo\s*\{[^}]*align-items:\s*center;[^}]*justify-content:\s*center;[^}]*text-align:\s*center/);
+});
+test('all placeholder covers display exact names in directories, profiles and main chart thumbnails',()=>{
+  const a=boot('#artists',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
+  for(const [kind,cover] of [['artists','artist-profile-cover'],['songs','song-profile-cover'],['albums','album-profile-cover']]){
+    a.route(kind);const entries=a.sampleDirectory(kind),tiles=x[kind.slice(0,-1)+'-directory'].children;
+    entries.forEach((entry,i)=>{
+      const art=tiles[i].children[0].children[0];
+      assert.equal(art.className,'catalog-cover placeholder-cover');
+      assert.equal(art.children[0].textContent,entry.title);
+      assert.equal(art.attrs['aria-hidden'],'true');
+      a.route(entry.route);assert.equal(x[cover].children[0].textContent,entry.title);
+      if(kind==='artists'){
+        for(const [type,rows] of [['albums',a.sampleDirectory('albums')],['songs',a.sampleDirectory('songs')]]){
+          const expected=rows.filter(r=>r.artist===entry.title);
+          x['discography-'+type].children.forEach((tile,j)=>assert.equal(tile.children[0].children[0].children[0].textContent,expected[j].title));
+        }
+      }
+      a.route(kind);
+    });
+  }
+  for(const kind of ['top-songs','top-albums']){
+    a.route(kind);const rows=a.sampleChart(kind),table=x['sample-chart-table'].children[0].children[1].children;
+    rows.forEach((row,i)=>{
+      const art=table[i].children[2].children[0].children[0];
+      assert.equal(art.className,'sample-artwork placeholder-cover');
+      assert.equal(art.children[0].textContent,row.title);
+    });
+  }
+  assert.match(css,/\.placeholder-cover-text\s*\{[^}]*text-align:\s*center;[^}]*overflow-wrap:\s*anywhere/);
+  assert.match(read('js/app.mjs'),/document\.fonts\.ready\.then\(refitArtwork\)/);
+  assert.equal(a.store.writes,0);
 });

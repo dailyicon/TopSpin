@@ -351,18 +351,33 @@ export function chartMovement(rank,prior) {
   if(change<0) return {type:'down',text:'↓ '+Math.abs(change),label:'Down '+Math.abs(change)+(change===-1?' position':' positions')};
   return {type:'steady',text:'—',label:'No change'};
 }
-function sampleArtwork() {
-  const cover=document.createElement('span');cover.className='sample-artwork';
-  cover.setAttribute('aria-hidden','true');
-  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
-  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.45','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(key,value);
-  const path=document.createElementNS(ns,'path');path.setAttribute('d','M9 18V5l12-3v13 M9 8l12-3');svg.append(path);
-  for(const [cx,cy] of [[6,18],[18,15]]){
-    const ellipse=document.createElementNS(ns,'ellipse');
-    for(const [key,value] of Object.entries({cx,cy,rx:3,ry:2}))ellipse.setAttribute(key,String(value));
-    svg.append(ellipse);
+export function fillPlaceholderCover(cover,title) {
+  if(cover.dataset.placeholderName===title)return;
+  cover.dataset.placeholderName=title;
+  const text=document.createElement('span');text.className='placeholder-cover-text';
+  text.textContent=title;cover.replaceChildren(text);
+}
+function sampleArtwork(title,className='sample-artwork') {
+  const cover=document.createElement('span');cover.className=className+' placeholder-cover';
+  cover.setAttribute('aria-hidden','true');fillPlaceholderCover(cover,title);
+  return cover;
+}
+// Fit both dimensions, allowing centered multi-line names and keeping the
+// square's dimensions independent of the length of its text.
+export function fitPlaceholderCovers(container) {
+  if(!container.querySelectorAll)return;
+  for(const cover of container.querySelectorAll('.placeholder-cover')){
+    const width=cover.clientWidth,height=cover.clientHeight;
+    if(!width||!height)continue;
+    const text=cover.querySelector('.placeholder-cover-text');
+    if(!text)continue;
+    const base=Math.min(34,Math.floor(width*2.4)/10);
+    const size=fittingTitleSize(base,px=>{
+      text.style.fontSize=px+'px';
+      return text.getBoundingClientRect().height<=height*.84;
+    });
+    text.style.fontSize=size+'px';
   }
-  cover.append(svg);return cover;
 }
 // Find the largest fitting font size on a 0.1px grid, measured with the
 // actual browser font. Keep the original size whenever it already fits.
@@ -421,7 +436,7 @@ export function renderSampleChart(container,kind) {
     artist.setAttribute('href','#'+sampleArtistRoute(entry.artist));
     const details=document.createElement('span');details.className='sample-release-details';details.append(name,artist);
     const layout=document.createElement('span');layout.className='sample-release-layout';
-    layout.append(sampleArtwork(),details);release.append(layout);row.append(release);
+    layout.append(sampleArtwork(entry.title),details);release.append(layout);row.append(release);
     for(const value of [entry.peak,entry.weeks,entry.points]){
       const td=document.createElement('td');td.className='sample-number';td.textContent=value.toLocaleString('en-US');row.append(td);
     }
@@ -440,25 +455,13 @@ export function sampleDirectory(kind) {
   }
   return [];
 }
-function directoryArtwork(isArtist) {
-  if(!isArtist){
-    const cover=sampleArtwork();cover.className='catalog-cover';return cover;
-  }
-  const cover=document.createElement('span');cover.className='catalog-cover';cover.setAttribute('aria-hidden','true');
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.45','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
-  const circle=document.createElementNS(ns,'circle');
-  for(const [k,v] of Object.entries({cx:'12',cy:'8',r:'3.5'}))circle.setAttribute(k,v);
-  const path=document.createElementNS(ns,'path');path.setAttribute('d','M4.5 21v-2a7.5 7.5 0 0 1 15 0v2');
-  svg.append(circle,path);cover.append(svg);return cover;
-}
 export function renderSampleDirectory(container,kind,artistName=null) {
   const entries=sampleDirectory(kind).filter(entry=>artistName===null||entry.artist===artistName);
   const tiles=entries.map(entry=>{
     const tile=document.createElement('div');tile.className='catalog-tile';
     const link=document.createElement('a');link.className='catalog-link';link.setAttribute('href','#'+entry.route);
     const title=document.createElement('span');title.className='catalog-title';title.textContent=entry.title;
-    link.append(directoryArtwork(kind==='artists'),title);tile.append(link);
+    link.append(sampleArtwork(entry.title,'catalog-cover'),title);tile.append(link);
     if(entry.artist&&artistName===null){
       const artist=document.createElement('a');artist.className='catalog-artist';artist.setAttribute('href','#'+sampleArtistRoute(entry.artist));artist.textContent=entry.artist;tile.append(artist);
     }
