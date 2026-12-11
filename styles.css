@@ -409,8 +409,7 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 
 /* Expanded song heading, centered statistic cards and two-column history. */
 .page-title-row[data-song-profile="true"] .artist-profile-cover { width: 144px; height: 144px; flex-basis: 144px; }
-.song-profile-type { display: block; margin-bottom: 4px; color: #6e5941; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-.song-profile-type[hidden], .song-profile-metadata[hidden] { display: none; }
+.song-profile-metadata[hidden] { display: none; }
 .song-profile-metadata { margin-top: 8px; color: #6e5941; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
 .song-profile-metadata p { margin: 2px 0; }
 .song-history-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }

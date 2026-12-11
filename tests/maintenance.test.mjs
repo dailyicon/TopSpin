@@ -202,19 +202,19 @@ test('song history graph, table and inspector render correctly and never write s
   assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
 });
 
-test('expanded header appears only for songs, and all profile names preserve exact capitalization',()=>{
+test('expanded header appears only for songs, with no redundant type label, and all profile names preserve exact capitalization',()=>{
+  assert.ok(!html.includes('song-profile-type'));
   const a=boot('#songs',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
   for(const kind of ['artists','songs','albums']){
     for(const entry of a.sampleDirectory(kind)){
       a.route(entry.route);
       assert.equal(a.heading.textContent,entry.title);
-      assert.equal(x['song-profile-type'].hidden,kind!=='songs');
       assert.equal(x['song-profile-metadata'].hidden,kind!=='songs');
       if(entry.artist)assert.equal(x['song-profile-artist'].textContent,entry.artist);
     }
   }
   for(const route of ['home','charts','artists','songs','albums','records','settings']){
-    a.route(route);assert.equal(x['song-profile-type'].hidden,true);assert.equal(x['song-profile-metadata'].hidden,true);
+    a.route(route);assert.equal(x['song-profile-metadata'].hidden,true);
   }
   for(const kind of ['artist','song','album']){
     assert.ok(css.includes('.page-title-row[data-'+kind+'-profile="true"] .page-heading'));
