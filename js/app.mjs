@@ -1,7 +1,7 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.9';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.9';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.9';
-import { renderSampleChart } from './sample-charts.mjs?v=0.9.9';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.10';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.10';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.10';
+import { renderSampleChart } from './sample-charts.mjs?v=0.9.10';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -69,7 +69,6 @@ const links = [...document.querySelectorAll('.rail-item')];
 const content = document.querySelector('.page-content');
 const heading = document.querySelector('.page-heading');
 const chartDirectory = document.getElementById('chart-directory');
-const chartBack = document.getElementById('chart-back');
 const sampleChartPanel = document.getElementById('sample-chart');
 const sampleChartTable = document.getElementById('sample-chart-table');
 let renderedSampleChart = null;
@@ -260,7 +259,6 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;
   chartDirectory.hidden = key !== 'charts';
-  chartBack.hidden = page.parent !== 'charts';
   sampleChartPanel.hidden = page.parent !== 'charts';
   if (!sampleChartPanel.hidden && renderedSampleChart !== key) {
     renderSampleChart(sampleChartTable,key);
