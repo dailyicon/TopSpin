@@ -1,9 +1,9 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.22';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.22';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.22';
-import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.22';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.22';
-import { renderSongHistory } from './song-history.mjs?v=0.9.22';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.23';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.23';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.23';
+import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.23';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.23';
+import { renderSongHistory } from './song-history.mjs?v=0.9.23';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -85,6 +85,8 @@ const artistProfileCover = document.getElementById('artist-profile-cover');
 const songProfileCover = document.getElementById('song-profile-cover');
 const albumProfileCover = document.getElementById('album-profile-cover');
 const songProfileArtist = document.getElementById('song-profile-artist');
+const songProfileType = document.getElementById('song-profile-type');
+const songProfileMetadata = document.getElementById('song-profile-metadata');
 const pageTitleRow = document.getElementById('page-title-row');
 const chartDirectory = document.getElementById('chart-directory');
 const artistDirectory = document.getElementById('artist-directory');
@@ -342,6 +344,8 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   pageTitleRow.dataset.artistProfile = String(!!page.artistProfile);
   pageTitleRow.dataset.songProfile = String(!!page.songProfile);
   songProfileCover.hidden = !page.songProfile;
+  songProfileType.hidden = !page.songProfile;
+  songProfileMetadata.hidden = !page.songProfile;
   songChartHistory.hidden = !page.songProfile;
   if(page.songProfile&&renderedSongHistory!==key){
     renderSongHistory(songHistoryNodes,page.label,page.artist);

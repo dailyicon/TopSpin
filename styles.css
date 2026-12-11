@@ -400,3 +400,34 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 .history-table tbody tr:first-child { background: #fff8e5; }
 .history-table tbody tr[data-selected="true"] { background: #f9dda4; }
 @media(max-width:480px){ .song-history-stats { gap: 12px 20px; } .song-history-graph { padding: 8px; } .song-history-stats dd { font-size: 26px; } }
+
+/* Profile names retain their stored spelling; only UI headings use uppercase. */
+.page-title-row[data-artist-profile="true"] .page-heading,
+.page-title-row[data-song-profile="true"] .page-heading,
+.page-title-row[data-album-profile="true"] .page-heading { text-transform: none; }
+.catalog-title, .catalog-artist, .sample-title, .sample-artist, .song-profile-artist { text-transform: none; }
+
+/* Expanded song heading, centered statistic cards and two-column history. */
+.page-title-row[data-song-profile="true"] .artist-profile-cover { width: 144px; height: 144px; flex-basis: 144px; }
+.song-profile-type { display: block; margin-bottom: 4px; color: #6e5941; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.song-profile-type[hidden], .song-profile-metadata[hidden] { display: none; }
+.song-profile-metadata { margin-top: 8px; color: #6e5941; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.song-profile-metadata p { margin: 2px 0; }
+.song-history-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+.song-history-stats > div { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-width: 0; padding: 14px 8px; background: #f5e8c9; border: 1px solid var(--border); border-radius: 5px; }
+.song-history-stats dt { order: 2; line-height: 1.2; overflow-wrap: anywhere; }
+.song-history-stats dd { order: 1; margin: 0 0 6px; }
+.song-history-columns { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); align-items: start; gap: 16px; }
+.song-history-columns > * { min-width: 0; }
+.song-history-columns .song-history-graph { margin-bottom: 0; }
+@media(max-width:1100px) { .song-history-columns { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:600px) {
+  .page-title-row[data-song-profile="true"] .artist-profile-cover { width: 104px; height: 104px; flex-basis: 104px; }
+  .song-profile-metadata { font-size: 15px; }
+  .song-history-stats { gap: 7px; }
+  .song-history-stats > div { padding: 10px 4px; }
+  .song-history-stats dt { font-size: 15px; }
+}
+@media(max-width:360px) {
+  .page-title-row[data-song-profile="true"] .artist-profile-cover { width: 80px; height: 80px; flex-basis: 80px; }
+}
