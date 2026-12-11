@@ -1,35 +1,18 @@
 # Top Spin
 
-Static music-industry simulator hosted on GitHub Pages. No build step or runtime dependencies.
+Static music industry simulator hosted on GitHub Pages. No build step or runtime dependencies.
 
-## Source layout
+## V0.9.37 — simulation foundation
+The active site is intentionally a bare shell: menu, world management, calendar, time advancement, autosave, icon navigation, empty Charts/Artists/Songs/Albums/Records/Settings pages and existing visual theme. Example chart/catalog data and profiles are removed. No simulation artist or release generation yet. Existing saves remain schema v1, key `topspin:worlds:v1`. Old profile and chart links redirect to parent directories.
 
-- `index.html`: page structure and asset entry points.
-- `styles.css`: design tokens, layout and reusable UI styles.
-- `js/calendar.mjs`: UTC calendar, daily processing and Monday chart milestones.
-- `js/worlds.mjs`: world identity, validation and in-memory collection.
-- `js/storage.mjs`: versioned browser-local saves, write locking and rollback.
-- `js/app.mjs`: navigation, rendering and event handlers.
-- `tests/core.test.mjs`: calendar and world regression tests.
-- `tests/maintenance.test.mjs`: asset versions, chart contrast, world names, chart browsing, catalog and simulated save/navigation regression tests.
-- Run all tests with Node 22+: `node --test tests/*.test.mjs`. Simulated DOM and storage tests do not replace browser tests.
+## Preserved interface
+The entire V0.9.36 source, fixtures, styling and regression suite is frozen on [archive/interface-v0.9.36](https://github.com/dailyicon/TopSpin/tree/archive/interface-v0.9.36), commit `21be1d12b6525d20f3e945529e8e67e9ad50b3a2`. Read [INTERFACE-REFERENCE.md](INTERFACE-REFERENCE.md) before restoring individual features. Adapt against real data, not fixture data. Never overwrite later simulation work by reverting to the archive.
 
 ## Development rules
+Discuss one mechanic at a time; experiment with small populations, agree on behavior, implement only after approval and test before advancing. Separate simulation logic from rendering. Preserve existing saves; explicitly migrate and test future schema changes. Mutations must use commitChange before reporting success. Bump active asset versions together. Preserve natural capitalization, omit redundant type labels, explanatory subtitles and decorative status captions. Preserve legacy world names and corrupt saves; writes require shared locks.
 
-Keep changes small and scoped. Use functional interface labels only: no flavor text, taglines, decorative subtitles or redundant descriptions. Preserve existing worlds and the `topspin:worlds:v1` key; explicitly migrate and test any future schema changes. World mutations must use `commitChange` before being presented as successful. Keep simulation logic separate from DOM rendering. Add new systems in dedicated modules and regression tests alongside them. No backups or new gameplay mechanics in this refactor.
+## Simulation decisions
+One unified market; consistent mechanics across eras; calendar starts Jan 1 1901. Starting world direction B: artists exist but no releases/history. Long-term 1,000+ artists, small test population first (exact size undecided). No artist traits, release behavior or points formulas agreed yet.
 
-## V0.9.2 maintenance
-
-Bump all module import and entry asset version queries together. Existing saves retain schema v1 and localStorage key. New names must be unique (case-insensitive, Unicode NFKC); existing duplicates are retained and distinguished by ID suffix. Continue never creates a world. Corrupt records are preserved; individually readable worlds can be inspected without writes. Writers share an IndexedDB transaction lock, with an additional Web Lock when available; world data remains in localStorage. If locking is unavailable writes are disabled. No new gameplay or backup system.
-
-## V0.9.20 maintenance
-
-New and renamed worlds require a visible character. Legacy names remain readable and renameable without changing the save schema. Chart text contrast and active-sidebar hover behavior have regression coverage.
-
-## V0.9.22 song histories
-
-The song profiles display deterministic, fictional histories in a graph and weekly table. The fixed final example week matches the Top Songs sample fixture. These histories do not depend on the world date or modify saves. They will be replaced by actual chart history once the music simulation exists.
-
-### Interface copy preference
-
-Do not add redundant type labels (such as “Song” above a song title), explanatory subtitles that repeat a section heading, or visible development-status/sample-data captions. Keep necessary functional labels, accessibility descriptions, validation messages and genuine warnings. Document temporary fixture data in the source and README instead of decorating every page with status text.
+## Source and tests
+index.html/styles.css: shell. js/calendar.mjs: UTC calendar and Monday chart milestones. js/worlds.mjs: world collection. js/storage.mjs: saves, locks, rollback. js/chart-dates.mjs: retained pure future chart date logic. js/app.mjs: navigation and controls. Run Node 22+: `node --test tests/*.test.mjs`. Simulated DOM/storage tests are not live browser tests.

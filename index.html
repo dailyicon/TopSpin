@@ -10,7 +10,7 @@
   </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23bc4e3f%22%2F%3E%3Cg%20transform%3D%22translate(4%205)%22%20stroke%3D%22%23fff3d4%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M9%2018V5l12-3v13%20M9%208l12-3%22%2F%3E%3Cellipse%20cx%3D%226%22%20cy%3D%2218%22%20rx%3D%223%22%20ry%3D%222%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2215%22%20rx%3D%223%22%20ry%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Outfit:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=0.9.36">
+  <link rel="stylesheet" href="./styles.css?v=0.9.37">
 </head>
 <body>
   <main class="menu-view" aria-label="Main menu" hidden>
@@ -43,7 +43,7 @@
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.9.36</span>
+    <span class="menu-version">V0.9.37</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -58,7 +58,7 @@
       </div>
     </div>
     <a class="return-menu" href="#menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h14"/></svg><span>Main Menu</span></a>
-    <span class="version">V0.9.36</span>
+    <span class="version">V0.9.37</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -75,63 +75,16 @@
           </div>
     </nav>
     <main class="site-main" aria-label="Page content">
-      <div class="page-title-row" id="page-title-row">
-        <span class="artist-profile-cover placeholder-cover" id="artist-profile-cover" hidden aria-hidden="true"></span>
-        <span class="artist-profile-cover placeholder-cover" id="song-profile-cover" hidden aria-hidden="true"></span>
-        <span class="artist-profile-cover placeholder-cover" id="album-profile-cover" hidden aria-hidden="true"></span>
-        <div class="profile-heading-text">
-          <h2 class="page-heading" tabindex="-1">Home</h2>
-          <a class="song-profile-artist" id="song-profile-artist" hidden></a>
-        </div>
-      </div>
+      <h2 class="page-heading" tabindex="-1">Home</h2>
       <p class="world-name" id="active-world-name"></p>
-      <div class="page-content" data-width="standard">
-        <nav id="chart-directory" class="chart-directory" aria-label="Charts" hidden>
-          <a class="chart-link" href="#top-songs"><span class="chart-cover chart-cover-songs"><span class="chart-logo" aria-hidden="true"><span>TOP</span><span>SONGS</span></span></span><span class="chart-label">Top Songs</span></a>
-          <a class="chart-link" href="#top-albums"><span class="chart-cover chart-cover-albums"><span class="chart-logo" aria-hidden="true"><span>TOP</span><span>ALBUMS</span></span></span><span class="chart-label">Top Albums</span></a>
-        </nav>
-        <nav id="artist-directory" class="catalog-directory" aria-label="Artists" hidden></nav>
-        <nav id="song-directory" class="catalog-directory" aria-label="Songs" hidden></nav>
-        <nav id="album-directory" class="catalog-directory" aria-label="Albums" hidden></nav>
-        <section id="artist-discography" class="artist-discography" hidden aria-label="Discography">
-          <section class="discography-section" aria-labelledby="discography-albums-heading">
-            <h3 id="discography-albums-heading" class="discography-heading">Albums</h3>
-            <div id="discography-albums" class="catalog-directory"></div>
-            <p id="discography-albums-empty" class="discography-empty" hidden>No albums</p>
-          </section>
-          <section class="discography-section" aria-labelledby="discography-songs-heading">
-            <h3 id="discography-songs-heading" class="discography-heading">Songs</h3>
-            <div id="discography-songs" class="catalog-directory"></div>
-            <p id="discography-songs-empty" class="discography-empty" hidden>No songs</p>
-          </section>
-        </section>
-        <section id="song-chart-history" class="song-chart-history" hidden aria-label="Chart history">
-          <dl class="song-history-stats">
-            <div><dt>Peak</dt><dd id="song-history-peak"></dd></div>
-            <div><dt>Weeks on chart</dt><dd id="song-history-weeks"></dd></div>
-          </dl>
-          <div class="song-history-columns">
-            <div id="song-history-graph" class="song-history-graph"></div>
-            <div id="song-history-table" class="sample-chart-scroll" tabindex="0" role="region" aria-label="Weekly song chart history"></div>
-          </div>
-        </section>
-        <section id="sample-chart" class="sample-chart" hidden aria-label="Sample chart">
-          <div class="chart-date-controls" role="group" aria-label="Chart date navigation">
-            <button type="button" class="chart-date-arrow" id="chart-prev" aria-label="Previous chart week" title="Previous chart week" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-            <input type="date" id="chart-date" aria-label="Chart date" min="1901-01-07" disabled>
-            <button type="button" class="chart-date-arrow" id="chart-next" aria-label="Next chart week" title="Next chart week" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-            <button type="button" class="chart-date-latest time-button" id="chart-latest" disabled>Latest</button>
-          </div>
-          <div id="sample-chart-table" class="sample-chart-scroll" tabindex="0" role="region" aria-label="Chart rankings"></div>
-        </section>
-      </div>
+      <div class="page-content" data-width="standard"></div>
     </main>
   </div>
   <div class="save-error" id="save-error" hidden><span id="save-error-message" role="alert"></span> <button type="button" id="retry-save" hidden>Refresh</button></div>
   <p id="startup-error" role="alert" hidden>Top Spin could not load. <button type="button" id="startup-retry">Refresh</button></p>
   <noscript><p>JavaScript is required to play Top Spin.</p></noscript>
   <script type="module">
-    import('./js/app.mjs?v=0.9.36').catch(() => {
+    import('./js/app.mjs?v=0.9.37').catch(() => {
       document.getElementById('startup-error').hidden = false;
       document.getElementById('startup-retry').addEventListener('click', () => location.reload());
     });
