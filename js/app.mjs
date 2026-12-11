@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.16';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.16';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.16';
-import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute } from './sample-charts.mjs?v=0.9.16';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.16';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.17';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.17';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.17';
+import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute } from './sample-charts.mjs?v=0.9.17';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.17';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -63,12 +63,15 @@ for (const name of sampleArtistNames()) {
 for (const {title,artist} of sampleSongs()) {
   pages[sampleSongRoute(title,artist)] = {label:title,width:'wide',parent:'songs',songProfile:true,artist};
 }
+for (const {title,artist} of sampleAlbums()) {
+  pages[sampleAlbumRoute(title,artist)] = {label:title,width:'wide',parent:'albums',albumProfile:true,artist};
+}
 const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
 function resolvePage(hash,pages) {
   const raw = hash.slice(1);
   const key = raw === 'hot-100' ? 'top-songs' : raw === 'top-200' ? 'top-albums' : raw;
   return Object.prototype.hasOwnProperty.call(pages,key) ||
-    Object.prototype.hasOwnProperty.call(menuPages,key) ? key : key.startsWith('artist/') ? 'artists' : key.startsWith('song/') ? 'songs' : 'menu';
+    Object.prototype.hasOwnProperty.call(menuPages,key) ? key : key.startsWith('artist/') ? 'artists' : key.startsWith('song/') ? 'songs' : key.startsWith('album/') ? 'albums' : 'menu';
 }
 const menuView = document.querySelector('.menu-view');
 const menuScreens = [...document.querySelectorAll('.menu-screen')];
@@ -79,6 +82,7 @@ const content = document.querySelector('.page-content');
 const heading = document.querySelector('.page-heading');
 const artistProfileCover = document.getElementById('artist-profile-cover');
 const songProfileCover = document.getElementById('song-profile-cover');
+const albumProfileCover = document.getElementById('album-profile-cover');
 const songProfileArtist = document.getElementById('song-profile-artist');
 const pageTitleRow = document.getElementById('page-title-row');
 const chartDirectory = document.getElementById('chart-directory');
@@ -310,9 +314,12 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   pageTitleRow.dataset.artistProfile = String(!!page.artistProfile);
   pageTitleRow.dataset.songProfile = String(!!page.songProfile);
   songProfileCover.hidden = !page.songProfile;
-  songProfileArtist.hidden = !page.songProfile;
-  songProfileArtist.textContent = page.songProfile ? page.artist : '';
-  if(page.songProfile)songProfileArtist.setAttribute('href','#'+sampleArtistRoute(page.artist));
+  albumProfileCover.hidden = !page.albumProfile;
+  pageTitleRow.dataset.albumProfile = String(!!page.albumProfile);
+  const releaseProfile=page.songProfile||page.albumProfile;
+  songProfileArtist.hidden = !releaseProfile;
+  songProfileArtist.textContent = releaseProfile ? page.artist : '';
+  if(releaseProfile)songProfileArtist.setAttribute('href','#'+sampleArtistRoute(page.artist));
   else songProfileArtist.removeAttribute('href');
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
