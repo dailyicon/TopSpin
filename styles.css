@@ -91,7 +91,7 @@ body { min-height: 100vh; }
 .time-controls[hidden], .time-buttons[hidden], .begin-button[hidden] { display: none; }
 .time-info { display: flex; align-items: center; }
 .time-field { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; white-space: nowrap; line-height: 1.1; }
-.time-field strong { font-size: 20px; font-weight: 600; }
+.time-field strong { font-size: 16px; font-weight: 600; }
 .time-buttons { display: flex; gap: 6px; }
 .time-button {
   border: 1px solid #88372d; border-radius: 5px; padding: 8px 12px;
@@ -109,7 +109,7 @@ body { min-height: 100vh; }
   .brand { grid-column: 1; grid-row: 1; }
   .version { grid-column: 2; grid-row: 1; }
   .time-controls { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .time-field strong { font-size: 18px; }
+  .time-field strong { font-size: 14px; }
   :root[data-page="settings"] { --header-height: 56px; }
   :root[data-page="settings"] .site-header { grid-template-rows: auto; }
   .time-button { padding-inline: 8px; font-size: 14px; }
@@ -390,14 +390,10 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 .history-gridline { stroke: #d7c5a1; stroke-dasharray: 4 4; }
 .history-path { stroke: #bc4e3f; stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .history-dot { fill: #bc4e3f; stroke: #fff8e5; stroke-width: 1.2; }
-.history-dot[data-selected="true"] { fill: #943e31; stroke: #382a25; stroke-width: 2; }
-.history-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 16px; padding-top: 8px; font-size: 17px; font-weight: 600; }
-.history-selection input { width: 100%; accent-color: var(--coral); }
 .history-table { min-width: 350px; }
 .history-table thead th:first-child { text-align: left; }
 .history-table tbody th { white-space: nowrap; font-weight: 600; }
 .history-table tbody tr:first-child { background: #fff8e5; }
-.history-table tbody tr[data-selected="true"] { background: #f9dda4; }
 @media(max-width:480px){ .song-history-stats { gap: 12px 20px; } .song-history-graph { padding: 8px; } .song-history-stats dd { font-size: 26px; } }
 
 /* Profile names retain their stored spelling; only UI headings use uppercase. */
@@ -408,10 +404,7 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 
 /* Expanded song heading, centered statistic cards and two-column history. */
 .page-title-row[data-song-profile="true"] .artist-profile-cover { width: 144px; height: 144px; flex-basis: 144px; }
-.song-profile-metadata[hidden] { display: none; }
-.song-profile-metadata { margin-top: 8px; color: #6e5941; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
-.song-profile-metadata p { margin: 2px 0; }
-.song-history-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+.song-history-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
 .song-history-stats > div { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-width: 0; padding: 14px 8px; background: #f5e8c9; border: 1px solid var(--border); border-radius: 5px; }
 .song-history-stats dt { order: 2; line-height: 1.2; overflow-wrap: anywhere; }
 .song-history-stats dd { order: 1; margin: 0 0 6px; }
@@ -421,7 +414,6 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 @media(max-width:1100px) { .song-history-columns { grid-template-columns: minmax(0,1fr); } }
 @media(max-width:600px) {
   .page-title-row[data-song-profile="true"] .artist-profile-cover { width: 104px; height: 104px; flex-basis: 104px; }
-  .song-profile-metadata { font-size: 15px; }
   .song-history-stats { gap: 7px; }
   .song-history-stats > div { padding: 10px 4px; }
   .song-history-stats dt { font-size: 15px; }
@@ -459,3 +451,10 @@ html::-webkit-scrollbar { display: none; }
 
 /* Keep section spacing without a redundant explanatory subtitle. */
 .song-chart-history > .discography-heading { margin-bottom: 16px; }
+
+/* Compact main chart width, aligned to the page's left edge. */
+#sample-chart { width: 100%; max-width: 900px; margin-right: auto; }
+/* Song history date text and centered movement column. */
+.history-table tbody th { font-size: 14px; }
+.history-axis-date { font-size: 13px; }
+.history-table thead th:nth-child(3) { text-align: center; }

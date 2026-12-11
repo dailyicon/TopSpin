@@ -178,7 +178,7 @@ test('all song histories have consistent peaks, chart weeks, movement and points
   }
   assert.equal(a.sampleSongHistory('missing','missing').length,0);
 });
-test('song history graph, table and inspector render correctly and never write saves',async()=>{
+test('song history graph and table render correctly without the inspector and never write saves',()=>{
   const a=boot('#songs',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
   for(const song of a.sampleDirectory('songs')){
     a.route(song.route);
@@ -186,35 +186,31 @@ test('song history graph, table and inspector render correctly and never write s
     assert.equal(x['song-chart-history'].hidden,false);
     assert.equal(x['song-history-peak'].textContent,'#'+stats.peak);
     assert.equal(x['song-history-weeks'].textContent,String(stats.weeks));
-    assert.equal(x['song-history-number-ones'].textContent,String(stats.numberOnes));
-    const graph=x['song-history-graph'].children,svg=graph[0].children[0],controls=graph[1],slider=controls.children[2],table=x['song-history-table'].children[0].children[1].children;
+    const graph=x['song-history-graph'].children,svg=graph[0].children[0],table=x['song-history-table'].children[0].children[1].children;
+    assert.equal(graph.length,1);
     assert.equal(svg.tag,'svg');assert.equal(table.length,rows.length);
-    assert.equal(slider.disabled,rows.length===1);
     assert.equal(svg.children.filter(c=>c.tag==='circle').length,stats.weeks);
-    assert.equal(table.at(-1).dataset.selected,'true');
     assert.equal(table[0].children[1].textContent,String(rows[0].rank));
-    slider.value='0';await slider.fire('input');assert.equal(table[0].dataset.selected,'true');
-    assert.ok(controls.children[1].textContent.startsWith('#'+rows[0].rank+' ·'));
-    const off=rows.findIndex(r=>r.rank===null);
-    if(off>=0){slider.value=String(off);await slider.fire('input');assert.equal(controls.children[1].textContent,'Off chart');assert.equal(table[off].dataset.selected,'true');}
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i];
+      assert.equal(table[i].children[1].textContent,r.rank===null?'—':String(r.rank));
+      assert.equal(table[i].children[2].textContent,r.rank===null?'OFF':a.chartMovement(r.rank,r.prior).text);
+      assert.equal(table[i].children[3].textContent,r.points===null?'—':r.points.toLocaleString('en-US'));
+    }
   }
   for(const route of ['home','artists','songs','albums','charts','top-songs','top-albums','records','settings',a.sampleDirectory('artists')[0].route,a.sampleDirectory('albums')[0].route]){a.route(route);assert.equal(x['song-chart-history'].hidden,true);}
   assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
 });
 
-test('expanded header appears only for songs, with no redundant type label, and all profile names preserve exact capitalization',()=>{
+test('profile names preserve exact capitalization without placeholder metadata or type labels',()=>{
   assert.ok(!html.includes('song-profile-type'));
   const a=boot('#songs',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
   for(const kind of ['artists','songs','albums']){
     for(const entry of a.sampleDirectory(kind)){
       a.route(entry.route);
       assert.equal(a.heading.textContent,entry.title);
-      assert.equal(x['song-profile-metadata'].hidden,kind!=='songs');
       if(entry.artist)assert.equal(x['song-profile-artist'].textContent,entry.artist);
     }
-  }
-  for(const route of ['home','charts','artists','songs','albums','records','settings']){
-    a.route(route);assert.equal(x['song-profile-metadata'].hidden,true);
   }
   for(const kind of ['artist','song','album']){
     assert.ok(css.includes('.page-title-row[data-'+kind+'-profile="true"] .page-heading'));
@@ -259,4 +255,15 @@ test('chart history has no redundant sample-data subtitle',()=>{
   assert.ok(!html.includes('song-history-note'));
   assert.ok(!css.includes('song-history-note'));
   assert.match(html,/<h3 id="song-history-heading"[^>]*>Chart History<\/h3>\s*<dl class="song-history-stats">/);
+});
+
+test('compact main chart and simplified song profile layout',()=>{
+  assert.ok(!html.includes('song-profile-metadata'));
+  assert.ok(!html.includes('song-history-number-ones'));
+  assert.ok(!read('js/song-history.mjs').includes('history-selection'));
+  assert.match(css,/#sample-chart\s*\{\s*width:\s*100%;\s*max-width:\s*900px;\s*margin-right:\s*auto/);
+  assert.match(css,/\.song-history-stats\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.history-table thead th:nth-child\(3\)\s*\{\s*text-align:\s*center/);
+  assert.match(css,/\.history-table tbody th\s*\{\s*font-size:\s*14px/);
+  assert.match(css,/\.time-field strong\s*\{\s*font-size:\s*16px/);
 });
