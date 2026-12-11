@@ -239,3 +239,9 @@ test('main charts use balanced fixed columns and the three main directories use 
   assert.match(css,/\.history-table\s*\{\s*min-width:\s*350px/);
   assert.match(css,/\.chart-directory\s*\{[^}]*repeat\(auto-fill, minmax\(0, 160px\)\)/);
 });
+
+test('viewport scrollbar is hidden without locking page scrolling',()=>{
+  assert.match(css,/html\s*\{\s*scrollbar-width:\s*none;\s*\}/);
+  assert.match(css,/html::-webkit-scrollbar\s*\{\s*display:\s*none;\s*\}/);
+  assert.ok(!/html\s*\{[^}]*overflow(?:-y)?:\s*hidden/.test(css));
+});

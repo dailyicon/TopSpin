@@ -453,3 +453,7 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
     gap: 18px 12px;
   }
 }
+
+/* Hide the viewport scrollbar without disabling page scrolling. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
