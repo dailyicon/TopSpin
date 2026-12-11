@@ -292,7 +292,7 @@ body { min-height: 100vh; }
 .sample-movement { font-weight: 600; }
 .movement-up { color: #286e54; }
 .movement-down { color: #a13c31; }
-.movement-steady { color: #806b52; }
+.movement-steady { color: #559bd0; }
 .movement-new { color: #a67b00; }
 .movement-return { color: #d2691e; }
 .sample-release { width: 100%; min-width: 160px; }
