@@ -264,3 +264,12 @@ body { min-height: 100vh; }
 .rail-item[aria-current="location"]:focus-visible { outline-color: var(--espresso); }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
+
+/* Minimal inspection tables for simulation development; archived UI stays separate. */
+.test-catalog-scroll { margin-top: 20px; max-width: 810px; overflow-x: auto; border: 1px solid var(--border); border-radius: 5px; }
+.test-catalog-table { border-collapse: collapse; width: 100%; text-align: left; background: #fff8e5; font-size: 16px; }
+.test-catalog-table th { background: var(--teal); font-weight: 700; white-space: nowrap; }
+.test-catalog-table th, .test-catalog-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.test-catalog-table tbody tr:nth-child(even) { background: #f5e8c9; }
+.test-catalog-table td:first-child, .test-catalog-table td:last-child { white-space: nowrap; }
+.test-catalog-table tbody tr:last-child td { border-bottom: 0; }

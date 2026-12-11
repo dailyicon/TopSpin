@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
 const html=read('index.html'),css=read('styles.css');
-const modules=['calendar','worlds','storage','chart-dates','app'];
+const modules=['calendar','test-catalog','releases','worlds','storage','chart-dates','app'];
 const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const source=modules.map(m=>strip(read('js/'+m+'.mjs'))).join('\n');
 // Exercise production code with DOM and storage stubs, not a real browser.
@@ -39,7 +39,7 @@ function boot(hash='#menu',store=backing(),db=lockMock()){
   const loc={hash,reload(){}},win={scrollTo(){},addEventListener(){},confirm(){return true;}},history={replaceState(a,b,h){loc.hash=h;}};
   const crypto={randomUUID(){return '00000000-0000-4000-8000-'+String(++uid).padStart(12,'0');}};
   const api=new Function('document','location','window','history','crypto','localStorage','navigator','indexedDB',source+'\nreturn {renderPage,active:()=>activeWorld,worlds,normalizeWorldName,validWorld,worldNameDuplicated,saveStatus,decodeSave,commitChange,addWorld,renameWorld,selectWorld,advanceWorld,createCalendar,advanceCalendar,chartDateValue,chartDayFromDate,createChartBrowseState};')(doc,loc,win,history,crypto,store,{},db);
-  return {...api,nodes,loc,store,heading,links,route(k){loc.hash='#'+k;api.renderPage(true);}};
+  return {...api,nodes,loc,store,heading,links,content,route(k){loc.hash='#'+k;api.renderPage(true);}};
 }
 const id='00000000-0000-4000-8000-999999999999';
 const legacy=(name,days=0)=>({schemaVersion:1,activeWorldId:id,worlds:[{schemaVersion:1,id,name,createdAt:'2026-01-01T00:00:00.000Z',calendar:{completedDays:days,latestChartDay:Math.floor(days/7)*7||null}}]});
@@ -114,7 +114,7 @@ test('Outfit replaces the old body font while Lilita One remains the heading fon
 });
 
 
-test('bare shell retains navigation and calendar with no sample catalog or chart UI',async()=>{
+test('shell retains navigation and calendar with no fictional chart UI',async()=>{
   const a=boot('#home',backing(JSON.stringify(legacy('Alpha',35))));
   for(const [route,label] of [['home','Home'],['charts','Charts'],['artists','Artists'],['songs','Songs'],['albums','Albums'],['records','Records'],['settings','Settings']]){
     a.route(route);assert.equal(a.heading.textContent,label);assert.equal(a.loc.hash,'#'+route);
@@ -128,4 +128,31 @@ test('bare shell retains navigation and calendar with no sample catalog or chart
   assert.ok(!/sample-charts|song-history|renderSampleChart|renderSampleDirectory/.test(read('js/app.mjs')));
   assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
   a.route('charts');await a.nodes['advance-week'].fire('click');assert.equal(a.active().calendar.completedDays,42);assert.equal(a.store.writes,1);
+});
+
+test('new world starts with ten artists and no songs; launch and weekly advance persist real test releases',async()=>{
+  const a=boot(),x=a.nodes;
+  a.route('new-world');x['world-name'].value='Release test';await x['new-world-form'].fire('submit');
+  a.route('artists');assert.equal(a.active().simulation.artists.length,10);assert.equal(a.content.children[0].children[0].children[1].children.length,10);
+  a.route('songs');assert.equal(a.content.children.length,0);
+  await x['begin-simulation'].fire('click');assert.equal(a.active().simulation.songs.length,10);
+  assert.equal(a.content.children[0].children[0].children[1].children.length,10);
+  assert.ok(a.active().simulation.songs.every(s=>s.releaseDate==='1901-01-01'));
+  const first=JSON.stringify(a.active().simulation),raw=a.store.raw;
+  const reloaded=boot('#songs',backing(raw));assert.equal(JSON.stringify(reloaded.active().simulation),first);
+  a.store.fail=true;await x['advance-week'].fire('click');assert.equal(a.active().calendar.completedDays,1);assert.equal(JSON.stringify(a.active().simulation),first);
+  a.store.fail=false;await x['advance-week'].fire('click');assert.equal(a.active().calendar.completedDays,8);
+  assert.deepEqual(a.active().simulation,boot('#songs',a.store).active().simulation);
+  a.route('albums');assert.equal(a.content.children.length,0);a.route('charts');assert.equal(a.content.children.length,0);
+});
+test('legacy worlds receive deterministic test history without resetting date or writing on load',async()=>{
+  const raw=JSON.stringify(legacy('Old',35)),s=backing(raw),a=boot('#songs',s),b=boot('#songs',backing(raw));
+  assert.equal(s.raw,raw);assert.equal(s.writes,0);assert.equal(a.active().schemaVersion,2);assert.equal(a.active().calendar.completedDays,35);
+  assert.deepEqual(a.active().simulation,b.active().simulation);
+  assert.equal(a.active().simulation.songs.filter(s=>s.releaseDate==='1901-01-01').length,10);
+  assert.ok(a.active().simulation.songs.every(s=>s.releaseDate<='1901-02-04'));
+  await a.nodes['advance-day'].fire('click');assert.equal(a.active().calendar.completedDays,36);assert.equal(s.writes,1);
+  assert.equal(boot('#songs',s).saveStatus().blocked,null);
+  const damaged=JSON.parse(s.raw);damaged.worlds[0].simulation.songs[0].title='Not in pool';
+  const bad=backing(JSON.stringify(damaged)),c=boot('#home',bad);assert.equal(c.saveStatus().blocked,'corrupt');assert.equal(bad.writes,0);
 });

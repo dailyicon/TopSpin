@@ -1,7 +1,9 @@
-import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.37';
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.38';
+
+import { createReleaseSimulation, processReleaseDay, replayReleaseSimulation, validReleaseSimulation } from './releases.mjs?v=0.9.38';
 
 // World identity and the in-memory collection. Storage commits changes separately.
-const WORLD_SCHEMA_VERSION = 1;
+const WORLD_SCHEMA_VERSION = 2;
 // Keep the original name rules for reading existing schema-v1 saves.
 function normalizeStoredWorldName(value) {
   if (typeof value !== 'string') throw new TypeError('Invalid world name');
@@ -35,19 +37,22 @@ export function worldNameAvailable(name, exceptId = null) {
 }
 export function worldNameDuplicated(world) { return !worldNameAvailable(world.name,world.id); }
 export function createWorld(name = 'My World') {
+  const id=generateWorldId();
   return {
     schemaVersion: WORLD_SCHEMA_VERSION,
-    id: generateWorldId(),
+    id,
     name: normalizeWorldName(name),
     createdAt: new Date().toISOString(),
-    calendar: createCalendar()
+    calendar: createCalendar(),
+    simulation: createReleaseSimulation(id)
   };
 }
 export function validWorld(world) {
-  if (!world || typeof world !== 'object' || world.schemaVersion !== WORLD_SCHEMA_VERSION ||
+  if (!world || typeof world !== 'object' || ![1,WORLD_SCHEMA_VERSION].includes(world.schemaVersion) ||
       typeof world.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(world.id) ||
       typeof world.createdAt !== 'string' || !Number.isFinite(Date.parse(world.createdAt)) ||
       !validCalendar(world.calendar)) return false;
+  if(world.schemaVersion===1 ? Object.prototype.hasOwnProperty.call(world,'simulation') : !validReleaseSimulation(world.simulation,world.id,world.calendar.completedDays))return false;
   try {
     return new Date(world.createdAt).toISOString() === world.createdAt &&
       normalizeStoredWorldName(world.name) === world.name;
@@ -93,11 +98,22 @@ export function worldDate(world) {
 }
 export function advanceWorld(world, days) {
   if (!validWorld(world)) throw new TypeError('Invalid world');
-  advanceCalendar(world.calendar, days);
+  // Stage both calendar and music together; storage commits or rolls back the whole world.
+  const calendar={...world.calendar};
+  const simulation=world.schemaVersion===1?replayReleaseSimulation(world.id,calendar.completedDays):JSON.parse(JSON.stringify(world.simulation));
+  advanceCalendar(calendar,days,day=>processReleaseDay(simulation,day));
+  world.calendar=calendar;
+  world.simulation=simulation;
+  world.schemaVersion=WORLD_SCHEMA_VERSION;
 }
 
 export function restoreWorlds(data) {
   worlds.clear();
-  for (const world of data.worlds) worlds.set(world.id, world);
+  for (const world of data.worlds) {
+    // Preserve old calendar/name/ID; populate test releases from Jan 1 on load.
+    // Migration is deterministic and persisted only on the next successful save.
+    const migrated=world.schemaVersion===1?{...world,schemaVersion:WORLD_SCHEMA_VERSION,simulation:replayReleaseSimulation(world.id,world.calendar.completedDays)}:world;
+    worlds.set(migrated.id,migrated);
+  }
   activeWorld = data.activeWorldId === null ? null : worlds.get(data.activeWorldId);
 }

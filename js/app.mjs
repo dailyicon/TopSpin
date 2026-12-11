@@ -1,6 +1,6 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.37';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.37';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.37';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.38';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.38';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.38';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -222,6 +222,30 @@ if (typeof ResizeObserver === 'function') {
   observer.observe(gameHeader);
 }
 window.addEventListener('resize', syncHeaderHeight);
+function renderTestCatalog(key){
+  content.replaceChildren();
+  if(key!=='artists'&&key!=='songs')return;
+  const state=activeWorld.simulation;
+  const isArtists=key==='artists';
+  const artistsById=new Map(state.artists.map(a=>[a.id,a.name]));
+  const rows=isArtists?state.artists.map(a=>[a.id,a.name,a.genderComposition,a.memberCount,a.type]):
+    state.songs.map(s=>[s.id,s.title,artistsById.get(s.primaryArtistId),dateFormatter.format(new Date(s.releaseDate+'T00:00:00Z'))]);
+  if(!rows.length)return;
+  const wrapper=document.createElement('div');wrapper.className='test-catalog-scroll';
+  wrapper.setAttribute('role','region');wrapper.setAttribute('aria-label',isArtists?'Artists':'Released songs');wrapper.tabIndex=0;
+  const table=document.createElement('table');table.className='test-catalog-table';
+  const head=document.createElement('thead'),header=document.createElement('tr'),body=document.createElement('tbody');
+  for(const label of isArtists?['ID','Artist','Gender','Members','Type']:['ID','Song','Artist','Release date']){
+    const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);
+  }
+  head.append(header);table.append(head);
+  for(const values of rows){
+    const row=document.createElement('tr');
+    for(const value of values){const td=document.createElement('td');td.textContent=String(value);row.append(td);}
+    body.append(row);
+  }
+  table.append(body);wrapper.append(table);content.append(wrapper);
+}
 function renderPage(moveFocus=false,focusId=null,refresh=false){
   let key=resolvePage(location.hash,pages);
   if(!Object.prototype.hasOwnProperty.call(menuPages,key)&&!activeWorld){
@@ -257,6 +281,7 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;
+  renderTestCatalog(key);
   document.title = 'Top Spin';
   for (const link of links) {
     if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');
