@@ -347,3 +347,21 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
   .page-title-row[data-song-profile="true"], .page-title-row[data-album-profile="true"] { gap: 12px; }
   .song-profile-artist { font-size: 18px; }
 }
+
+/* Artist and album directories: compact artwork tiles, matching Charts. */
+.catalog-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(0, 160px)); gap: 24px 18px; margin-top: 20px; align-items: start; }
+.catalog-directory[hidden] { display: none; }
+.catalog-tile { min-width: 0; }
+.catalog-link { display: flex; flex-direction: column; gap: 8px; color: var(--espresso); text-decoration: none; min-width: 0; }
+.catalog-cover { aspect-ratio: 1; width: 100%; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
+.catalog-cover svg { width: 34%; height: 34%; }
+.catalog-title { font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.catalog-artist { display: block; color: #806b52; font-size: 16px; line-height: 1.2; margin-top: 3px; text-decoration: none; overflow-wrap: anywhere; }
+.catalog-link:hover .catalog-cover { background: #68aea2; }
+.catalog-link:hover .catalog-title, .catalog-artist:hover { color: var(--coral); }
+.catalog-artist:hover { text-decoration: underline; }
+.catalog-link:focus-visible, .catalog-artist:focus-visible { outline: 2px solid var(--espresso); outline-offset: 4px; border-radius: 4px; }
+@media(max-width:640px) {
+  .catalog-directory { grid-template-columns: repeat(2, minmax(0, 160px)); gap: 18px 14px; }
+  .catalog-title { font-size: 18px; }
+}

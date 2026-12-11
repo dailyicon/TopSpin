@@ -1,4 +1,4 @@
-import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.17';
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.18';
 
 // World identity and the in-memory collection. Storage commits changes separately.
 const WORLD_SCHEMA_VERSION = 1;

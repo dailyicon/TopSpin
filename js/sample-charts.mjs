@@ -395,3 +395,36 @@ export function renderSampleChart(container,kind) {
   }
   table.append(body);container.replaceChildren(table);
 }
+
+// Directory views share the existing temporary profile catalog.
+const catalogOrder = new Intl.Collator('en-US',{numeric:true,sensitivity:'base'});
+export function sampleDirectory(kind) {
+  if(kind==='artists') return sampleArtistNames().sort(catalogOrder.compare).map(name=>({title:name,route:sampleArtistRoute(name)}));
+  if(kind==='albums') return sampleAlbums().sort((a,b)=>catalogOrder.compare(a.title,b.title)||catalogOrder.compare(a.artist,b.artist)).map(({title,artist})=>({title,artist,route:sampleAlbumRoute(title,artist)}));
+  return [];
+}
+function directoryArtwork(isArtist) {
+  if(!isArtist){
+    const cover=sampleArtwork();cover.className='catalog-cover';return cover;
+  }
+  const cover=document.createElement('span');cover.className='catalog-cover';cover.setAttribute('aria-hidden','true');
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.45','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+  const circle=document.createElementNS(ns,'circle');
+  for(const [k,v] of Object.entries({cx:'12',cy:'8',r:'3.5'}))circle.setAttribute(k,v);
+  const path=document.createElementNS(ns,'path');path.setAttribute('d','M4.5 21v-2a7.5 7.5 0 0 1 15 0v2');
+  svg.append(circle,path);cover.append(svg);return cover;
+}
+export function renderSampleDirectory(container,kind) {
+  const tiles=sampleDirectory(kind).map(entry=>{
+    const tile=document.createElement('div');tile.className='catalog-tile';
+    const link=document.createElement('a');link.className='catalog-link';link.setAttribute('href','#'+entry.route);
+    const title=document.createElement('span');title.className='catalog-title';title.textContent=entry.title;
+    link.append(directoryArtwork(kind==='artists'),title);tile.append(link);
+    if(entry.artist){
+      const artist=document.createElement('a');artist.className='catalog-artist';artist.setAttribute('href','#'+sampleArtistRoute(entry.artist));artist.textContent=entry.artist;tile.append(artist);
+    }
+    return tile;
+  });
+  container.replaceChildren(...tiles);
+}

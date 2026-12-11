@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.17';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.17';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.17';
-import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute } from './sample-charts.mjs?v=0.9.17';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.17';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.18';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.18';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.18';
+import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.18';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.18';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -86,6 +86,9 @@ const albumProfileCover = document.getElementById('album-profile-cover');
 const songProfileArtist = document.getElementById('song-profile-artist');
 const pageTitleRow = document.getElementById('page-title-row');
 const chartDirectory = document.getElementById('chart-directory');
+const artistDirectory = document.getElementById('artist-directory');
+const albumDirectory = document.getElementById('album-directory');
+const renderedCatalogs = new Set();
 const sampleChartPanel = document.getElementById('sample-chart');
 const sampleChartTable = document.getElementById('sample-chart-table');
 let renderedSampleChart = null;
@@ -325,6 +328,12 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;
   chartDirectory.hidden = key !== 'charts';
+  artistDirectory.hidden = key !== 'artists';
+  albumDirectory.hidden = key !== 'albums';
+  if ((key==='artists'||key==='albums')&&!renderedCatalogs.has(key)) {
+    renderSampleDirectory(key==='artists'?artistDirectory:albumDirectory,key);
+    renderedCatalogs.add(key);
+  }
   sampleChartPanel.hidden = page.parent !== 'charts';
   // Keep the selected date tied to the active world, even off chart pages.
   chartBrowse.sync(activeWorld);
