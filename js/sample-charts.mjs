@@ -304,8 +304,8 @@ const albumEntries = [
   ["Let's Dance","David Bowie"]
 ];
 export function sampleChart(kind) {
-  if (kind !== 'hot-100' && kind !== 'top-200') return [];
-  const album = kind === 'top-200', count = album ? 200 : 100;
+  if (kind !== 'top-songs' && kind !== 'top-albums') return [];
+  const album = kind === 'top-albums', count = 100;
   const entries = album ? albumEntries : songEntries;
   // A deterministic permutation gives each continuing entry a unique previous rank.
   const previous = Array.from({length:count},(_,i)=>i+1);
@@ -344,11 +344,11 @@ function sampleArtwork() {
   cover.append(svg);return cover;
 }
 export function renderSampleChart(container,kind) {
-  const album=kind==='top-200';
+  const album=kind==='top-albums';
   const rows=sampleChart(kind);
   const table=document.createElement('table');
   table.className='sample-chart-table';
-  table.setAttribute('aria-label',album?'Top 200 sample chart':'Hot 100 sample chart');
+  table.setAttribute('aria-label',album?'Top Albums sample chart':'Top Songs sample chart');
   const head=document.createElement('thead'), header=document.createElement('tr');
   for(const label of ['Rank','Move',album?'Album':'Song','Peak','Wks','Points']){
     const th=document.createElement('th'); th.scope='col'; th.textContent=label; header.append(th);
