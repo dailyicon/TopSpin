@@ -29,3 +29,7 @@ New and renamed worlds require a visible character. Legacy names remain readable
 ## V0.9.22 song histories
 
 The song profiles display deterministic, fictional histories in a graph and weekly table. The fixed final example week matches the Top Songs sample fixture. These histories do not depend on the world date or modify saves. They will be replaced by actual chart history once the music simulation exists.
+
+### Interface copy preference
+
+Do not add redundant type labels (such as “Song” above a song title), explanatory subtitles that repeat a section heading, or visible development-status/sample-data captions. Keep necessary functional labels, accessibility descriptions, validation messages and genuine warnings. Document temporary fixture data in the source and README instead of decorating every page with status text.

@@ -380,7 +380,6 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 /* Sample song chart history: graph above the weekly table. */
 .song-chart-history { margin-top: 30px; max-width: 1120px; }
 .song-chart-history[hidden] { display: none; }
-.song-history-note { margin: 5px 0 14px; color: #6e5941; font-size: 16px; }
 .song-history-stats { display: flex; flex-wrap: wrap; gap: 16px 44px; margin: 0 0 18px; }
 .song-history-stats dt { font-size: 17px; font-weight: 600; }
 .song-history-stats dd { color: var(--coral); font: 400 30px/1.2 var(--font-heading); margin: 3px 0 0; }
@@ -457,3 +456,6 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 /* Hide the viewport scrollbar without disabling page scrolling. */
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
+
+/* Keep section spacing without a redundant explanatory subtitle. */
+.song-chart-history > .discography-heading { margin-bottom: 16px; }
