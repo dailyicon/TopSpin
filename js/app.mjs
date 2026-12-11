@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.14';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.14';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.14';
-import { renderSampleChart } from './sample-charts.mjs?v=0.9.14';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.14';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.15';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.15';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.15';
+import { renderSampleChart, sampleArtistNames, sampleArtistRoute } from './sample-charts.mjs?v=0.9.15';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.15';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -56,12 +56,16 @@ beginButton.addEventListener('click',()=>advance(1,true));
 advanceDayButton.addEventListener('click',()=>advance(1));
 advanceWeekButton.addEventListener('click',()=>advance(7));
 const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"top-songs":{"label":"Top Songs","width":"wide","parent":"charts"},"top-albums":{"label":"Top Albums","width":"wide","parent":"charts"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
+// Profile routes are derived from the temporary catalog, not saved world data.
+for (const name of sampleArtistNames()) {
+  pages[sampleArtistRoute(name)] = {label:name,width:'wide',parent:'artists',artistProfile:true};
+}
 const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
 function resolvePage(hash,pages) {
   const raw = hash.slice(1);
   const key = raw === 'hot-100' ? 'top-songs' : raw === 'top-200' ? 'top-albums' : raw;
   return Object.prototype.hasOwnProperty.call(pages,key) ||
-    Object.prototype.hasOwnProperty.call(menuPages,key) ? key : 'menu';
+    Object.prototype.hasOwnProperty.call(menuPages,key) ? key : key.startsWith('artist/') ? 'artists' : 'menu';
 }
 const menuView = document.querySelector('.menu-view');
 const menuScreens = [...document.querySelectorAll('.menu-screen')];
@@ -70,6 +74,8 @@ const gameShell = document.querySelector('.site-shell');
 const links = [...document.querySelectorAll('.rail-item')];
 const content = document.querySelector('.page-content');
 const heading = document.querySelector('.page-heading');
+const artistProfileCover = document.getElementById('artist-profile-cover');
+const pageTitleRow = document.getElementById('page-title-row');
 const chartDirectory = document.getElementById('chart-directory');
 const sampleChartPanel = document.getElementById('sample-chart');
 const sampleChartTable = document.getElementById('sample-chart-table');
@@ -295,6 +301,8 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   renderTime();
   const page = pages[key];
   heading.textContent = page.label;
+  artistProfileCover.hidden = !page.artistProfile;
+  pageTitleRow.dataset.artistProfile = String(!!page.artistProfile);
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;

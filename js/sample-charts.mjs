@@ -303,6 +303,13 @@ const albumEntries = [
   ["Let It Be","The Beatles"],
   ["Let's Dance","David Bowie"]
 ];
+// These profiles exist only for the temporary chart fixtures.
+export function sampleArtistRoute(name) {
+  return 'artist/'+encodeURIComponent(name);
+}
+export function sampleArtistNames() {
+  return [...new Set([...songEntries,...albumEntries].map(entry=>entry[1]))];
+}
 export function sampleChart(kind) {
   if (kind !== 'top-songs' && kind !== 'top-albums') return [];
   const album = kind === 'top-albums', count = 100;
@@ -363,7 +370,8 @@ export function renderSampleChart(container,kind) {
     move.textContent=movement.text;move.setAttribute('aria-label',movement.label);move.title=movement.label;row.append(move);
     const release=document.createElement('td');release.className='sample-release';
     const name=document.createElement('span');name.className='sample-title';name.textContent=entry.title;
-    const artist=document.createElement('span');artist.className='sample-artist';artist.textContent=entry.artist;
+    const artist=document.createElement('a');artist.className='sample-artist';artist.textContent=entry.artist;
+    artist.setAttribute('href','#'+sampleArtistRoute(entry.artist));
     const details=document.createElement('span');details.className='sample-release-details';details.append(name,artist);
     const layout=document.createElement('span');layout.className='sample-release-layout';
     layout.append(sampleArtwork(),details);release.append(layout);row.append(release);
