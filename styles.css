@@ -89,12 +89,9 @@ body { min-height: 100vh; }
 
 .time-controls { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .time-controls[hidden], .time-buttons[hidden], .begin-button[hidden] { display: none; }
-.time-info { display: grid; grid-template-columns: minmax(100px, max-content) minmax(114px, max-content); align-items: center; gap: 14px; }
+.time-info { display: flex; align-items: center; }
 .time-field { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; white-space: nowrap; line-height: 1.1; }
-.time-field + .time-field { border-left: 1px solid #382a2540; padding-left: 14px; }
-.time-field span { font-size: 11px; font-weight: 600; letter-spacing: .045em; text-transform: uppercase; color: #3c504a; }
-.time-field strong { font-size: 18px; font-weight: 600; }
-.time-field + .time-field strong { font-size: 16px; font-weight: 500; color: #3c504a; }
+.time-field strong { font-size: 20px; font-weight: 600; }
 .time-buttons { display: flex; gap: 6px; }
 .time-button {
   border: 1px solid #88372d; border-radius: 5px; padding: 8px 12px;
@@ -112,11 +109,7 @@ body { min-height: 100vh; }
   .brand { grid-column: 1; grid-row: 1; }
   .version { grid-column: 2; grid-row: 1; }
   .time-controls { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .time-info { grid-template-columns: minmax(82px, max-content) minmax(90px, max-content); gap: 8px; }
-  .time-field + .time-field { padding-left: 8px; }
-  .time-field span { font-size: 10px; letter-spacing: .02em; }
-  .time-field strong { font-size: 16px; }
-  .time-field + .time-field strong { font-size: 15px; }
+  .time-field strong { font-size: 18px; }
   :root[data-page="settings"] { --header-height: 56px; }
   :root[data-page="settings"] .site-header { grid-template-rows: auto; }
   .time-button { padding-inline: 8px; font-size: 14px; }
@@ -124,7 +117,6 @@ body { min-height: 100vh; }
 @media (max-width: 480px) {
   :root { --header-height: 148px; }
   .time-controls { flex-wrap: wrap; align-content: center; }
-  .time-info { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .time-field { white-space: normal; overflow-wrap: anywhere; }
   .time-buttons { flex-wrap: wrap; }
 }

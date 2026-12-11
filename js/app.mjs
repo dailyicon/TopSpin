@@ -4,7 +4,6 @@ import { initializeSave, commitChange } from './storage.mjs';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
-const chartLabel = document.getElementById('latest-chart');
 const beginButton = document.getElementById('begin-simulation');
 const timeButtons = document.getElementById('time-buttons');
 const advanceDayButton = document.getElementById('advance-day');
@@ -14,7 +13,6 @@ function renderTime() {
   const calendar = activeWorld.calendar;
   const started = worldPhase(activeWorld) === 'active';
   dateLabel.textContent = started ? dateFormatter.format(dateForDay(calendar.completedDays)) : 'Pre-Launch';
-  chartLabel.textContent = calendar.latestChartDay === null ? 'None yet' : dateFormatter.format(dateForDay(calendar.latestChartDay));
   beginButton.hidden = started;
   timeButtons.hidden = !started;
   advanceDayButton.disabled = calendar.completedDays >= MAX_DAYS;
