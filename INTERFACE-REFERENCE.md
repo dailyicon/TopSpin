@@ -20,3 +20,6 @@ Inspect archived index.html, styles.css, js/app.mjs, js/sample-charts.mjs, js/so
 
 ## Later artwork refinement (V0.9.40)
 Keep words intact on placeholder covers. Measure the actual rendered text width and height, reduce the entire name to one common font size until it fits, wrap only between words, and center the result. Do not use emergency mid-word breaking. The active catalog-view.mjs implements this improvement over the frozen archive.
+
+## Later tile sizing refinement (V0.9.44)
+Artist discography songs now share the main Songs directory's 120px tiles, title size, gaps and responsive grid. The archived 160px discography sizing is superseded for song tiles. Keep chart tiles and profile headers unchanged.

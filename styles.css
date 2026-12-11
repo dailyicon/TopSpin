@@ -292,14 +292,11 @@ html::-webkit-scrollbar { display: none; }
 .catalog-artist { display:block; color:#806b52; font-size:16px; line-height:1.2; margin-top:3px; text-decoration:none; overflow-wrap:anywhere; text-transform:none; }
 .catalog-artist:hover { color:var(--coral); text-decoration:underline; }
 .catalog-artist:focus-visible,.song-profile-artist:focus-visible { outline:2px solid var(--espresso); outline-offset:4px; border-radius:4px; }
-.discography-grid { grid-template-columns:repeat(auto-fill,minmax(0,160px)); gap:24px 18px; margin-top:14px; }
-.discography-grid .catalog-title { font-size:20px; }
+.discography-grid { margin-top:14px; }
 .page-title-row[data-song-profile="true"] .page-heading { text-transform:none; }
 .page-title-row[data-song-profile="true"] .artist-profile-cover { width:144px; height:144px; flex-basis:144px; }
 .song-profile-artist { display:inline-block; color:#6e5941; font-weight:600; margin-top:8px; text-decoration:none; }
 .song-profile-artist:hover { text-decoration:underline; }
 @media(max-width:600px) {
   .page-title-row[data-song-profile="true"] .artist-profile-cover { width:104px; height:104px; flex-basis:104px; }
-  .discography-grid { grid-template-columns:repeat(auto-fill,minmax(0,120px)); gap:18px 12px; }
-  .discography-grid .catalog-title { font-size:18px; }
 }

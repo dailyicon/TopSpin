@@ -255,3 +255,14 @@ test('retiring the temporary scoring experiment preserves existing release saves
   assert.ok(!/weekly-points|chart-view|renderTopSongs|pointsHistory/.test(read('js/app.mjs')));
   assert.ok(!css.includes('.sample-chart-table'));
 });
+
+test('artist discography song tiles inherit the main catalog sizing at every viewport width',()=>{
+  const rule=css.match(/\.catalog-directory\s*\{[^}]*\}/)[0];
+  assert.match(rule,/grid-template-columns:\s*repeat\(auto-fill,\s*minmax\(0,\s*120px\)\)/);
+  assert.match(rule,/gap:\s*20px 14px/);
+  const overrides=[...css.matchAll(/\.discography-grid\s*\{([^}]*)\}/g)];
+  assert.equal(overrides.length,1);
+  assert.equal(overrides[0][1].trim(),'margin-top:14px;');
+  assert.ok(!/\.discography-grid\s+\.catalog-title/.test(css));
+  assert.match(css,/\.catalog-title\s*\{\s*font-size:\s*18px;/);
+});
