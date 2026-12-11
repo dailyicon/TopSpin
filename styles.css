@@ -316,12 +316,12 @@ body { min-height: 100vh; }
 .chart-date-controls input:focus-visible, .chart-date-arrow:focus-visible { outline: 2px solid var(--espresso); outline-offset: 2px; }
 .sample-release-layout { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sample-release-details { display: block; min-width: 0; }
-.sample-artwork { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 4px; }
+.sample-artwork { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; background: var(--coral); color: var(--cream); border: 1px solid #382a2530; border-radius: 4px; }
 
 /* Initial artist profile header; no simulated artist data yet. */
 .page-title-row[data-artist-profile="true"] { display: flex; align-items: center; gap: 20px; }
 .page-title-row[data-artist-profile="true"] .page-heading { min-width: 0; overflow-wrap: anywhere; }
-.artist-profile-cover { width: 112px; height: 112px; flex: 0 0 112px; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
+.artist-profile-cover { width: 112px; height: 112px; flex: 0 0 112px; display: grid; place-items: center; background: var(--coral); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
 .artist-profile-cover[hidden] { display: none; }
 a.sample-artist { text-decoration: none; }
 a.sample-artist:hover { text-decoration: underline; color: #943e31; }
@@ -351,10 +351,10 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 .catalog-directory[hidden] { display: none; }
 .catalog-tile { min-width: 0; }
 .catalog-link { display: flex; flex-direction: column; gap: 8px; color: var(--espresso); text-decoration: none; min-width: 0; }
-.catalog-cover { aspect-ratio: 1; width: 100%; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
+.catalog-cover { aspect-ratio: 1; width: 100%; display: grid; place-items: center; background: var(--coral); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
 .catalog-title { font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
 .catalog-artist { display: block; color: #806b52; font-size: 16px; line-height: 1.2; margin-top: 3px; text-decoration: none; overflow-wrap: anywhere; }
-.catalog-link:hover .catalog-cover { background: #68aea2; }
+.catalog-link:hover .catalog-cover { background: #ad4639; }
 .catalog-link:hover .catalog-title, .catalog-artist:hover { color: var(--coral); }
 .catalog-artist:hover { text-decoration: underline; }
 .catalog-link:focus-visible, .catalog-artist:focus-visible { outline: 2px solid var(--espresso); outline-offset: 4px; border-radius: 4px; }

@@ -341,3 +341,10 @@ test('all placeholder covers display exact names in directories, profiles and ma
   assert.match(read('js/app.mjs'),/document\.fonts\.ready\.then\(refitArtwork\)/);
   assert.equal(a.store.writes,0);
 });
+
+test('music placeholders use coral, including hover, without changing the chart logo colors',()=>{
+  for(const selector of ['sample-artwork','artist-profile-cover','catalog-cover'])assert.match(css,new RegExp('\\.'+selector+' \\{[^}]*background: var\\(--coral\\)'));
+  assert.match(css,/\.catalog-link:hover \.catalog-cover\s*\{\s*background:\s*#ad4639/);
+  assert.match(css,/\.chart-cover-songs\s*\{\s*background:\s*var\(--coral\)/);
+  assert.match(css,/\.chart-cover-albums\s*\{\s*background:\s*var\(--teal\)/);
+});
