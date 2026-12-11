@@ -15,3 +15,7 @@ Static music-industry simulator hosted on GitHub Pages. No build step or runtime
 ## Development rules
 
 Keep changes small and scoped. Use functional interface labels only: no flavor text, taglines, decorative subtitles or redundant descriptions. Preserve existing worlds and the `topspin:worlds:v1` key; explicitly migrate and test any future schema changes. World mutations must use `commitChange` before being presented as successful. Keep simulation logic separate from DOM rendering. Add new systems in dedicated modules and regression tests alongside them. No backups or new gameplay mechanics in this refactor.
+
+## V0.9.2 maintenance
+
+Bump all module import and entry asset version queries together. Existing saves retain schema v1 and localStorage key. New names must be unique (case-insensitive, Unicode NFKC); existing duplicates are retained and distinguished by ID suffix. Continue never creates a world. Corrupt records are preserved; individually readable worlds can be inspected without writes. Writers share an IndexedDB transaction lock, with an additional Web Lock when available; world data remains in localStorage. If locking is unavailable writes are disabled. No new gameplay or backup system.

@@ -1,6 +1,6 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, ensureActiveWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName } from './worlds.mjs';
-import { initializeSave, commitChange } from './storage.mjs';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.2';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.2';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.2';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -8,6 +8,32 @@ const beginButton = document.getElementById('begin-simulation');
 const timeButtons = document.getElementById('time-buttons');
 const advanceDayButton = document.getElementById('advance-day');
 const advanceWeekButton = document.getElementById('advance-week');
+let editingId=null, renderedKey=null, routeEpoch=0, listControls=[];
+function unavailable(){const s=saveStatus();return s.busy||!!s.blocked;}
+function updateControls(){
+  const {busy,blocked}=saveStatus(), day=activeWorld?.calendar.completedDays??0;
+  beginButton.disabled=busy||!!blocked||!activeWorld||day!==0;
+  advanceDayButton.disabled=busy||!!blocked||!activeWorld||day===0||day>=MAX_DAYS;
+  advanceWeekButton.disabled=busy||!!blocked||!activeWorld||day===0||day+7>MAX_DAYS;
+  continueLink.setAttribute('aria-disabled',String(!activeWorld||busy));
+  worldInput.disabled=busy||!!blocked;createButton.disabled=busy||!!blocked;
+  for(const {element,kind,id} of listControls) element.disabled=busy||
+    (!!blocked&&kind!=='open'&&kind!=='cancel')||
+    (editingId!==null&&(id!==editingId||['open','rename','delete'].includes(kind)));
+}
+function track(element,kind,id){listControls.push({element,kind,id});}
+async function applyChange(change,onSuccess,focusId=null){
+  if(unavailable())return false;
+  const epoch=routeEpoch, origin=location.hash;
+  const ok=await commitChange(change);
+  const same=epoch===routeEpoch&&origin===location.hash;
+  if(ok){
+    editingId=null;
+    if(same&&onSuccess)onSuccess();
+    renderPage(true,same?focusId:null,true);
+  }else if(renderedKey!==resolvePage(location.hash,pages))renderPage(true);
+  updateControls();return ok;
+}
 function renderTime() {
   if (!activeWorld) return;
   const calendar = activeWorld.calendar;
@@ -15,24 +41,18 @@ function renderTime() {
   dateLabel.textContent = started ? dateFormatter.format(dateForDay(calendar.completedDays)) : 'Pre-Launch';
   beginButton.hidden = started;
   timeButtons.hidden = !started;
-  advanceDayButton.disabled = calendar.completedDays >= MAX_DAYS;
-  advanceWeekButton.disabled = calendar.completedDays + 7 > MAX_DAYS;
+  updateControls();
 }
-beginButton.addEventListener('click', async () => {
-  if (!activeWorld) return;
-  const calendar = activeWorld.calendar;
-  if (!timeControls.hidden && calendar.completedDays === 0) { if (await commitChange(() => advanceWorld(activeWorld, 1))) { renderTime(); advanceDayButton.focus(); } }
-});
-advanceDayButton.addEventListener('click', async () => {
-  if (!activeWorld) return;
-  const calendar = activeWorld.calendar;
-  if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays < MAX_DAYS) { if (await commitChange(() => advanceWorld(activeWorld, 1))) renderTime(); }
-});
-advanceWeekButton.addEventListener('click', async () => {
-  if (!activeWorld) return;
-  const calendar = activeWorld.calendar;
-  if (!timeControls.hidden && calendar.completedDays > 0 && calendar.completedDays + 7 <= MAX_DAYS) { if (await commitChange(() => advanceWorld(activeWorld, 7))) renderTime(); }
-});
+async function advance(days,begin=false){
+  if(unavailable()||!activeWorld||timeControls.hidden||resolvePage(location.hash,pages)!==renderedKey)return;
+  const id=activeWorld.id,day=activeWorld.calendar.completedDays,epoch=routeEpoch,origin=location.hash;
+  if((begin?day!==0:day===0)||day+days>MAX_DAYS)return;
+  const ok=await applyChange(()=>{if(activeWorld?.id!==id)throw Error('World changed');advanceWorld(worlds.get(id),days);});
+  if(ok&&begin&&epoch===routeEpoch&&origin===location.hash&&!timeControls.hidden)advanceDayButton.focus({preventScroll:true});
+}
+beginButton.addEventListener('click',()=>advance(1,true));
+advanceDayButton.addEventListener('click',()=>advance(1));
+advanceWeekButton.addEventListener('click',()=>advance(7));
 const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
 const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
 function resolvePage(hash,pages) {
@@ -53,6 +73,9 @@ const worldInput = document.getElementById('world-name');
 const worldError = document.getElementById('world-form-error');
 const worldList = document.getElementById('world-list');
 const worldListEmpty = document.getElementById('world-list-empty');
+const continueLink=document.getElementById('continue-world'),createButton=document.getElementById('create-world');
+continueLink.addEventListener('click',event=>{if(!activeWorld||saveStatus().busy)event.preventDefault();});
+function goHome(){location.hash='#home';}
 function directoryIcon(kind) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -73,7 +96,7 @@ function directoryIcon(kind) {
   return svg;
 }
 function renderWorldList(focusId = null) {
-  worldList.replaceChildren();
+  worldList.replaceChildren(); listControls=[];
   worldListEmpty.hidden = worlds.size > 0;
   let focusTarget = null;
   for (const world of Array.from(worlds.values()).reverse()) {
@@ -88,7 +111,7 @@ function renderWorldList(focusId = null) {
     details.className = 'world-details';
     const name = document.createElement('span');
     name.className = 'world-label';
-    name.textContent = world.name;
+    name.textContent = world.name + (worldNameDuplicated(world) ? ' ('+world.id.slice(-8)+')' : '');
     const date = document.createElement('span');
     date.className = 'world-date';
     date.textContent = worldDate(world);
@@ -104,9 +127,11 @@ function renderWorldList(focusId = null) {
     }
     button.addEventListener('click', async () => {
       if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
-      if (!await commitChange(() => { if (!selectWorld(world.id)) throw new Error('Invalid world'); })) return;
-      if (resolvePage(location.hash, pages) === 'load-world') { location.hash = '#home'; renderPage(true); }
+      if(saveStatus().busy||editingId!==null)return;
+      if(saveStatus().blocked){if(selectWorld(world.id)){goHome();renderPage(true);}return;}
+      await applyChange(()=>{if(!selectWorld(world.id))throw Error('Invalid world');},goHome);
     });
+    track(button,'open',world.id);
     const actions = document.createElement('div');
     actions.className = 'world-actions';
     const rename = document.createElement('button');
@@ -115,8 +140,11 @@ function renderWorldList(focusId = null) {
     const remove = document.createElement('button');
     remove.type = 'button'; remove.className = 'world-action danger icon-action'; remove.title = 'Delete'; remove.append(directoryIcon('delete'));
     remove.setAttribute('aria-label', 'Delete ' + world.name);
+    track(rename,'rename',world.id);track(remove,'delete',world.id);
     rename.addEventListener('click', () => {
       if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
+      if(unavailable()||editingId!==null)return;
+      editingId=world.id;
       const form = document.createElement('form'); form.className = 'rename-form'; form.noValidate = true;
       const field = document.createElement('input'); field.type = 'text'; field.className = 'rename-field'; field.value = world.name; field.maxLength = 160; field.required = true;
       field.setAttribute('aria-label', 'World name');
@@ -131,25 +159,30 @@ function renderWorldList(focusId = null) {
         let name;
         try { name = normalizeWorldName(field.value); }
         catch { error.textContent = 'Enter a world name (1–80 characters).'; error.hidden = false; field.focus(); return; }
-        if (await commitChange(() => { if (!renameWorld(world.id,name)) throw new Error('Invalid world'); })) {
-          if (resolvePage(location.hash, pages) === 'load-world') renderWorldList(world.id);
-        }
+        if(unavailable()||editingId!==world.id)return;
+        if(name!==worlds.get(world.id).name&&!worldNameAvailable(name,world.id)){error.textContent='A world with that name already exists.';error.hidden=false;field.focus();return;}
+        await applyChange(()=>{if(!renameWorld(world.id,name))throw Error('Invalid world');},null,world.id);
       });
-      cancel.addEventListener('click', () => renderWorldList(world.id));
-      row.replaceChildren(form); field.focus(); field.select();
+      cancel.addEventListener('click',()=>{if(saveStatus().busy)return;editingId=null;renderWorldList(world.id);});
+      field.addEventListener('keydown',event=>{if(event.key==='Escape'&&!saveStatus().busy){event.preventDefault();cancel.click();}});
+      track(field,'edit',world.id);track(save,'save',world.id);track(cancel,'cancel',world.id);
+      row.replaceChildren(form);updateControls();field.focus();field.select();
     });
     remove.addEventListener('click', async () => {
       if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
+      if(unavailable()||editingId!==null)return;
       if (!window.confirm('Delete "' + world.name + '"? This cannot be undone.')) return;
-      if (!await commitChange(() => { if (!deleteWorld(world.id)) throw new Error('Invalid world'); })) return;
-      if (resolvePage(location.hash, pages) !== 'load-world') return;
-      renderWorldList(activeWorld?.id);
-      if (!worlds.size) menuScreens.find(s => s.dataset.menu === 'load-world')?.querySelector('h1')?.focus({preventScroll:true});
+      const epoch=routeEpoch,origin=location.hash;
+      const ok=await applyChange(()=>{if(!deleteWorld(world.id))throw Error('Invalid world');});
+      if(ok&&epoch===routeEpoch&&origin===location.hash){
+        const target=listControls.find(c=>c.kind==='open'&&c.id===activeWorld?.id)?.element;
+        (target||menuScreens.find(s=>s.dataset.menu==='load-world')?.querySelector('h1'))?.focus({preventScroll:true});
+      }
     });
     actions.append(rename,remove); row.append(button,actions); worldList.append(row);
     if (world.id === focusId) focusTarget = button;
   }
-  focusTarget?.focus({preventScroll:true});
+  updateControls();focusTarget?.focus({preventScroll:true});
 }
 function showWorldError(message) {
   worldError.textContent = message;
@@ -169,11 +202,10 @@ worldForm.addEventListener('submit', async event => {
   let name;
   try { name = normalizeWorldName(worldInput.value); }
   catch { showWorldError('Enter a world name (1–80 characters).'); worldInput.focus(); return; }
-  if (!await commitChange(() => { selectWorld(addWorld(name).id); })) return;
-  worldForm.reset();
-  showWorldError('');
-  renderTime();
-  if (resolvePage(location.hash, pages) === 'new-world') { location.hash = '#home'; renderPage(true); }
+  if(unavailable())return;
+  if(!worldNameAvailable(name)){showWorldError('A world with that name already exists.');worldInput.focus();return;}
+  const ok=await applyChange(()=>{selectWorld(addWorld(name).id);},goHome);
+  if(ok){worldForm.reset();showWorldError('');}
 });
 function syncHeaderHeight() {
   if (!gameHeader.hidden) {
@@ -186,20 +218,21 @@ if (typeof ResizeObserver === 'function') {
   observer.observe(gameHeader);
 }
 window.addEventListener('resize', syncHeaderHeight);
-async function renderPage(moveFocus = false) {
-  const key = resolvePage(location.hash, pages);
+function renderPage(moveFocus=false,focusId=null,refresh=false){
+  let key=resolvePage(location.hash,pages);
+  if(!Object.prototype.hasOwnProperty.call(menuPages,key)&&!activeWorld){
+    if(saveStatus().busy){routeEpoch++;return;}
+    key=saveStatus().blocked?'load-world':'new-world';history.replaceState(null,'','#'+key);
+  }
+  const changed=renderedKey!==key;
+  if(changed){routeEpoch++;editingId=null;}
+  renderedKey=key;
+  if(!changed&&!refresh){updateControls();return;}
+  moveFocus=changed&&moveFocus;
   if (location.hash && location.hash !== '#' + key) {
     history.replaceState(null, '', '#' + key);
   }
   const isMenu = Object.prototype.hasOwnProperty.call(menuPages, key);
-  if (!isMenu && !activeWorld) {
-    if (!await commitChange(() => ensureActiveWorld())) {
-      if (resolvePage(location.hash, pages) === key) { history.replaceState(null, '', '#menu'); return renderPage(moveFocus); }
-      return;
-    }
-    // Navigation may have changed while waiting for the storage lock.
-    return renderPage(moveFocus);
-  }
   menuView.hidden = !isMenu;
   gameHeader.hidden = isMenu;
   gameShell.hidden = isMenu;
@@ -207,10 +240,11 @@ async function renderPage(moveFocus = false) {
   for (const screen of menuScreens) screen.hidden = screen.dataset.menu !== key;
   if (isMenu) {
     timeControls.hidden = true;
-    if (key === 'load-world') renderWorldList();
+    if (key === 'load-world') renderWorldList(focusId);
+    updateControls();
     document.title = 'Top Spin';
     if (moveFocus) menuScreens.find(screen => !screen.hidden)?.querySelector('h1')?.focus({preventScroll: true});
-    window.scrollTo(0, 0);
+    if(changed)window.scrollTo(0,0);
     return;
   }
   renderTime();
@@ -227,7 +261,7 @@ async function renderPage(moveFocus = false) {
   timeControls.hidden = key === 'settings';
   syncHeaderHeight();
   if (moveFocus) heading.focus({preventScroll: true});
-  window.scrollTo(0, 0);
+  if(changed)window.scrollTo(0,0);
 }
 // Avoid redundant history entries when clicking the current page.
 links.forEach(link => link.addEventListener('click', event => {
@@ -237,6 +271,8 @@ links.forEach(link => link.addEventListener('click', event => {
   }
 }));
 window.addEventListener('hashchange', () => renderPage(true));
+subscribeSaveStatus(updateControls);
 initializeSave();
 renderPage();
 renderTime();
+updateControls();

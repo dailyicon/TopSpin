@@ -1,4 +1,4 @@
-import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs';
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.2';
 
 // World identity and the in-memory collection. Storage commits changes separately.
 const WORLD_SCHEMA_VERSION = 1;
@@ -18,6 +18,12 @@ function generateWorldId() {
   const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
 }
+function nameKey(name) { return name.normalize('NFKC').toLowerCase(); }
+export function worldNameAvailable(name, exceptId = null) {
+  const key = nameKey(normalizeWorldName(name));
+  return !Array.from(worlds.values()).some(w => w.id !== exceptId && nameKey(w.name) === key);
+}
+export function worldNameDuplicated(world) { return !worldNameAvailable(world.name,world.id); }
 export function createWorld(name = 'My World') {
   return {
     schemaVersion: WORLD_SCHEMA_VERSION,
@@ -43,6 +49,7 @@ export function worldPhase(world) {
 export const worlds = new Map();
 export let activeWorld = null;
 export function addWorld(name) {
+  if (!worldNameAvailable(name)) throw new Error('World name already exists');
   const world = createWorld(name);
   if (worlds.has(world.id)) throw new Error('Duplicate world ID');
   worlds.set(world.id, world);
@@ -57,7 +64,9 @@ export function selectWorld(id) {
 export function renameWorld(id, name) {
   const world = worlds.get(id);
   if (!validWorld(world)) return false;
-  world.name = normalizeWorldName(name);
+  const normalized = normalizeWorldName(name);
+  if (normalized !== world.name && !worldNameAvailable(normalized,id)) throw new Error('World name already exists');
+  world.name = normalized;
   return true;
 }
 export function deleteWorld(id) {
@@ -67,10 +76,6 @@ export function deleteWorld(id) {
     activeWorld = Array.from(worlds.values()).at(-1) || null;
   }
   return true;
-}
-export function ensureActiveWorld() {
-  if (!activeWorld) activeWorld = addWorld('My World');
-  return activeWorld;
 }
 export function worldDate(world) {
   const day = world.calendar.completedDays;
