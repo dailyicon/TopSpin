@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.18';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.18';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.18';
-import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.18';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.18';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.19';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.19';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.19';
+import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.19';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.19';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -88,6 +88,7 @@ const pageTitleRow = document.getElementById('page-title-row');
 const chartDirectory = document.getElementById('chart-directory');
 const artistDirectory = document.getElementById('artist-directory');
 const albumDirectory = document.getElementById('album-directory');
+const songDirectory = document.getElementById('song-directory');
 const renderedCatalogs = new Set();
 const sampleChartPanel = document.getElementById('sample-chart');
 const sampleChartTable = document.getElementById('sample-chart-table');
@@ -330,8 +331,9 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   chartDirectory.hidden = key !== 'charts';
   artistDirectory.hidden = key !== 'artists';
   albumDirectory.hidden = key !== 'albums';
-  if ((key==='artists'||key==='albums')&&!renderedCatalogs.has(key)) {
-    renderSampleDirectory(key==='artists'?artistDirectory:albumDirectory,key);
+  songDirectory.hidden = key !== 'songs';
+  if ((key==='artists'||key==='albums'||key==='songs')&&!renderedCatalogs.has(key)) {
+    renderSampleDirectory(key==='artists'?artistDirectory:key==='albums'?albumDirectory:songDirectory,key);
     renderedCatalogs.add(key);
   }
   sampleChartPanel.hidden = page.parent !== 'charts';

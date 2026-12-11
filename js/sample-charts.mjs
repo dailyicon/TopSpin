@@ -400,7 +400,10 @@ export function renderSampleChart(container,kind) {
 const catalogOrder = new Intl.Collator('en-US',{numeric:true,sensitivity:'base'});
 export function sampleDirectory(kind) {
   if(kind==='artists') return sampleArtistNames().sort(catalogOrder.compare).map(name=>({title:name,route:sampleArtistRoute(name)}));
-  if(kind==='albums') return sampleAlbums().sort((a,b)=>catalogOrder.compare(a.title,b.title)||catalogOrder.compare(a.artist,b.artist)).map(({title,artist})=>({title,artist,route:sampleAlbumRoute(title,artist)}));
+  if(kind==='albums'||kind==='songs') {
+    const albums=kind==='albums';
+    return (albums?sampleAlbums():sampleSongs()).sort((a,b)=>catalogOrder.compare(a.title,b.title)||catalogOrder.compare(a.artist,b.artist)).map(({title,artist})=>({title,artist,route:albums?sampleAlbumRoute(title,artist):sampleSongRoute(title,artist)}));
+  }
   return [];
 }
 function directoryArtwork(isArtist) {

@@ -43,7 +43,7 @@
       <h1 class="menu-title subpage" tabindex="-1">Settings</h1>
       <a class="menu-back" href="#menu"><svg class="rail-icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Main Menu</a>
     </section>
-    <span class="menu-version">V0.9.18</span>
+    <span class="menu-version">V0.9.19</span>
   </main>
   <header class="site-header" hidden>
     <h1 class="brand"><a href="#menu" title="Main Menu" aria-label="Top Spin — Main Menu">Top Spin</a></h1>
@@ -58,7 +58,7 @@
       </div>
     </div>
     <a class="return-menu" href="#menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h14"/></svg><span>Main Menu</span></a>
-    <span class="version">V0.9.18</span>
+    <span class="version">V0.9.19</span>
   </header>
   <div class="site-shell" hidden>
     <nav class="rail" aria-label="Main navigation">
@@ -91,6 +91,7 @@
           <a class="chart-link" href="#top-albums"><span class="chart-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13 M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/></svg></span><span class="chart-label">Top Albums</span></a>
         </nav>
         <nav id="artist-directory" class="catalog-directory" aria-label="Artists" hidden></nav>
+        <nav id="song-directory" class="catalog-directory" aria-label="Songs" hidden></nav>
         <nav id="album-directory" class="catalog-directory" aria-label="Albums" hidden></nav>
         <section id="sample-chart" class="sample-chart" hidden aria-label="Sample chart">
           <div class="chart-date-controls" role="group" aria-label="Chart date navigation">
@@ -108,7 +109,7 @@
   <p id="startup-error" role="alert" hidden>Top Spin could not load. <button type="button" id="startup-retry">Refresh</button></p>
   <noscript><p>JavaScript is required to play Top Spin.</p></noscript>
   <script type="module">
-    import('./js/app.mjs?v=0.9.18').catch(() => {
+    import('./js/app.mjs?v=0.9.19').catch(() => {
       document.getElementById('startup-error').hidden = false;
       document.getElementById('startup-retry').addEventListener('click', () => location.reload());
     });
