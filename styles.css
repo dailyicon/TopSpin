@@ -202,8 +202,7 @@ body { min-height: 100vh; }
 .rail-list { display: flex; flex-direction: column; min-height: 100%; }
 .rail-list > li { flex-shrink: 0; }
 .rail-list > li:last-child { margin-top: auto; padding-top: 10px; border-top: 1px solid #fff3d455; }
-/* The opening menu intentionally retains the original flat, cream design. */
-:root:not([data-page]) .menu-view, :root[data-page="menu"] .menu-view { background-image: none; }
+/* The opening menu retains flat buttons and shares the grid background. */
 .menu-screen[data-menu="menu"] .menu-link { box-shadow: none; }
 .menu-screen[data-menu="menu"] .menu-link:active { transform: none; }
 .world-form .menu-link, .world-action:not(.icon-action) {
