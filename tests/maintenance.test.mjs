@@ -286,3 +286,8 @@ test('single-line title fitting preserves normal size and chooses the largest fi
   assert.match(read('js/app.mjs'),/chartObserver\.observe\(sampleChartTable\)/);
   assert.equal(a.store.writes,0);
 });
+
+test('all main chart row text uses bold weights or the existing heavy rank display font',()=>{
+  assert.match(css,/#sample-chart-table \.sample-title, #sample-chart-table \.sample-artist, #sample-chart-table \.sample-movement, #sample-chart-table \.sample-number\s*\{\s*font-weight:\s*700;\s*\}/);
+  assert.match(css,/\.sample-chart-table \.sample-rank\s*\{[^}]*font-family:\s*var\(--font-heading\)/);
+});
