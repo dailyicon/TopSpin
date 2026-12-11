@@ -310,6 +310,12 @@ export function sampleArtistRoute(name) {
 export function sampleArtistNames() {
   return [...new Set([...songEntries,...albumEntries].map(entry=>entry[1]))];
 }
+export function sampleSongRoute(title,artist) {
+  return 'song/'+encodeURIComponent(artist)+'/'+encodeURIComponent(title);
+}
+export function sampleSongs() {
+  return songEntries.slice(0,100).map(([title,artist])=>({title,artist}));
+}
 export function sampleChart(kind) {
   if (kind !== 'top-songs' && kind !== 'top-albums') return [];
   const album = kind === 'top-albums', count = 100;
@@ -369,7 +375,8 @@ export function renderSampleChart(container,kind) {
     const move=document.createElement('td');move.className='sample-movement movement-'+movement.type;
     move.textContent=movement.text;move.setAttribute('aria-label',movement.label);move.title=movement.label;row.append(move);
     const release=document.createElement('td');release.className='sample-release';
-    const name=document.createElement('span');name.className='sample-title';name.textContent=entry.title;
+    const name=document.createElement(album?'span':'a');name.className='sample-title';name.textContent=entry.title;
+    if(!album)name.setAttribute('href','#'+sampleSongRoute(entry.title,entry.artist));
     const artist=document.createElement('a');artist.className='sample-artist';artist.textContent=entry.artist;
     artist.setAttribute('href','#'+sampleArtistRoute(entry.artist));
     const details=document.createElement('span');details.className='sample-release-details';details.append(name,artist);
