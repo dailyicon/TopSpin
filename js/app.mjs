@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.19';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.19';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.19';
-import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.19';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.19';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.20';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.20';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.20';
+import { renderSampleChart, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.20';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.20';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -222,7 +222,7 @@ function renderWorldList(focusId = null) {
         if (resolvePage(location.hash, pages) !== 'load-world' || !worlds.has(world.id)) return;
         let name;
         try { name = normalizeWorldName(field.value); }
-        catch { error.textContent = 'Enter a world name (1–80 characters).'; error.hidden = false; field.focus(); return; }
+        catch { error.textContent = 'Enter a visible world name (1–80 characters).'; error.hidden = false; field.focus(); return; }
         if(unavailable()||editingId!==world.id)return;
         if(name!==worlds.get(world.id).name&&!worldNameAvailable(name,world.id)){error.textContent='A world with that name already exists.';error.hidden=false;field.focus();return;}
         await applyChange(()=>{if(!renameWorld(world.id,name))throw Error('Invalid world');},null,world.id);
@@ -265,7 +265,7 @@ worldForm.addEventListener('submit', async event => {
   if (resolvePage(location.hash, pages) !== 'new-world') return;
   let name;
   try { name = normalizeWorldName(worldInput.value); }
-  catch { showWorldError('Enter a world name (1–80 characters).'); worldInput.focus(); return; }
+  catch { showWorldError('Enter a visible world name (1–80 characters).'); worldInput.focus(); return; }
   if(unavailable())return;
   if(!worldNameAvailable(name)){showWorldError('A world with that name already exists.');worldInput.focus();return;}
   const ok=await applyChange(()=>{selectWorld(addWorld(name).id);},goHome);

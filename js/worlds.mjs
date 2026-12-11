@@ -1,12 +1,22 @@
-import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.19';
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.20';
 
 // World identity and the in-memory collection. Storage commits changes separately.
 const WORLD_SCHEMA_VERSION = 1;
-export function normalizeWorldName(value) {
+// Keep the original name rules for reading existing schema-v1 saves.
+function normalizeStoredWorldName(value) {
   if (typeof value !== 'string') throw new TypeError('Invalid world name');
   const name = value.trim();
   if (!name || Array.from(name).length > 80 || /[\u0000-\u001f\u007f]/.test(name)) {
     throw new RangeError('World name must contain 1–80 characters');
+  }
+  return name;
+}
+export function normalizeWorldName(value) {
+  const name = normalizeStoredWorldName(value);
+  // Check visibility without stripping legitimate script or emoji joiners.
+  const visible = name.replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu, '');
+  if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(visible)) {
+    throw new RangeError('World name must contain a visible character');
   }
   return name;
 }
@@ -20,7 +30,7 @@ function generateWorldId() {
 }
 function nameKey(name) { return name.normalize('NFKC').toLowerCase(); }
 export function worldNameAvailable(name, exceptId = null) {
-  const key = nameKey(normalizeWorldName(name));
+  const key = nameKey(normalizeStoredWorldName(name));
   return !Array.from(worlds.values()).some(w => w.id !== exceptId && nameKey(w.name) === key);
 }
 export function worldNameDuplicated(world) { return !worldNameAvailable(world.name,world.id); }
@@ -40,7 +50,7 @@ export function validWorld(world) {
       !validCalendar(world.calendar)) return false;
   try {
     return new Date(world.createdAt).toISOString() === world.createdAt &&
-      normalizeWorldName(world.name) === world.name;
+      normalizeStoredWorldName(world.name) === world.name;
   } catch { return false; }
 }
 export function worldPhase(world) {

@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
+const html=read('index.html'),css=read('styles.css');
+const modules=['calendar','worlds','storage','chart-dates','sample-charts','app'];
+const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+const source=modules.map(m=>strip(read('js/'+m+'.mjs'))).join('\n');
+// Exercise production code with DOM and storage stubs, not a real browser.
+function element(tag=''){
+  return {tag,dataset:{},attrs:{},children:[],textContent:'',value:'',hidden:true,disabled:false,handlers:{},
+    addEventListener(k,f){(this.handlers[k]??=[]).push(f);},
+    async fire(k,e={}){for(const f of this.handlers[k]??[])await f({preventDefault(){},...e});},
+    focus(){},select(){},reset(){},querySelector(){return this;},click(){return this.fire('click');},
+    getBoundingClientRect(){return {height:64};},getAttribute(k){return this.attrs[k];},
+    setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},
+    append(...c){this.children.push(...c);},replaceChildren(...c){this.children=c;}
+  };
+}
+function lockMock(){
+  let queue=Promise.resolve();
+  return {open(){const req={};Promise.resolve().then(()=>{
+    req.result={close(){},transaction(){
+      const tx={},request={};
+      queue=queue.then(()=>{try{request.onsuccess();tx.oncomplete();}catch(e){tx.error=e;tx.onerror?.();}});
+      tx.objectStore=()=>({get:()=>request});return tx;
+    }};req.onsuccess();
+  });return req;}};
+}
+function backing(raw=null){return {raw,writes:0,fail:false,getItem(){return this.raw;},setItem(k,v){if(this.fail)throw Error('quota');this.raw=v;this.writes++;}};}
+let uid=0;
+function boot(hash='#menu',store=backing(),db=lockMock()){
+  const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],element()]));
+  const ctrl=element(),head=element(),shell=element(),menu=element(),content=element(),heading=element(),root=element();root.style={setProperty(){}};
+  const links=['home','charts','artists','songs','albums','records','settings'].map(k=>({...element(),attrs:{href:'#'+k}}));
+  const screens=['menu','new-world','load-world','menu-settings'].map(k=>({...element(),dataset:{menu:k}}));
+  const doc={documentElement:root,title:'Top Spin',querySelector(s){return {'.time-controls':ctrl,'.site-header':head,'.site-shell':shell,'.menu-view':menu,'.page-content':content,'.page-heading':heading}[s];},querySelectorAll(s){return s==='.menu-screen'?screens:links;},getElementById(k){return nodes[k];},createElement:element,createElementNS(ns,tag){return element(tag);}};
+  const loc={hash,reload(){}},win={scrollTo(){},addEventListener(){},confirm(){return true;}},history={replaceState(a,b,h){loc.hash=h;}};
+  const crypto={randomUUID(){return '00000000-0000-4000-8000-'+String(++uid).padStart(12,'0');}};
+  const api=new Function('document','location','window','history','crypto','localStorage','navigator','indexedDB',source+'\nreturn {renderPage,active:()=>activeWorld,worlds,normalizeWorldName,validWorld,worldNameDuplicated,saveStatus,decodeSave,commitChange,addWorld,renameWorld,selectWorld,advanceWorld,createCalendar,advanceCalendar,chartDateValue,chartDayFromDate,createChartBrowseState,sampleChart,sampleDirectory,sampleArtistRoute};')(doc,loc,win,history,crypto,store,{},db);
+  return {...api,nodes,loc,store,heading,links,route(k){loc.hash='#'+k;api.renderPage(true);}};
+}
+const id='00000000-0000-4000-8000-999999999999';
+const legacy=(name,days=0)=>({schemaVersion:1,activeWorldId:id,worlds:[{schemaVersion:1,id,name,createdAt:'2026-01-01T00:00:00.000Z',calendar:{completedDays:days,latestChartDay:Math.floor(days/7)*7||null}}]});
+test('invisible new names rejected; legitimate Unicode preserved',()=>{
+  const a=boot();
+  for(const name of [' ','\u200b','\u200d','\u2060','\u202e','\u2800','\u3164','\u115f','\ufe0f','\u0301',' \u200b\u2800 ']){
+    assert.throws(()=>a.normalizeWorldName(name));assert.throws(()=>a.addWorld(name));
+  }
+  for(const name of ['Alpha','世界','العالم','👩‍🎤','🎵','Café','123','A\u200dB','!'])assert.equal(a.normalizeWorldName(' '+name+' '),name);
+  const w=a.addWorld('Alpha');assert.throws(()=>a.renameWorld(w.id,'\u200b'));assert.equal(w.name,'Alpha');assert.throws(()=>a.addWorld('ＡＬＰＨＡ'));
+});
+test('legacy invisible names remain readable, writable and renameable',async()=>{
+  const store=backing(JSON.stringify(legacy('\u200b',14))),a=boot('#load-world',store);
+  assert.equal(a.saveStatus().blocked,null);assert.equal(a.active().name,'\u200b');assert.equal(a.worldNameDuplicated(a.active()),false);
+  assert.equal(await a.commitChange(()=>a.advanceWorld(a.active(),1)),true);
+  assert.equal(await a.commitChange(()=>a.renameWorld(id,'Recovered world')),true);
+  assert.equal(boot('#home',store).active().name,'Recovered world');assert.equal(boot('#home',store).active().calendar.completedDays,15);
+});
+test('sidebar hover excludes both active page and active parent',()=>{
+  const selector=css.match(/\.rail-item:hover[^{]+\{/)[0];
+  assert.ok(selector.includes(':not([aria-current="page"])'));assert.ok(selector.includes(':not([aria-current="location"])'));
+  assert.match(css,/\.rail-item\[aria-current="location"\]\s*\{[^}]*background:\s*var\(--cream\)/);
+});
+test('asset versions match displayed release',()=>{
+  const version=html.match(/class="menu-version">V([^<]+)/)[1];
+  assert.ok(html.includes('class="version">V'+version+'<'));
+  for(const m of html.matchAll(/\?v=([\d.]+)/g))assert.equal(m[1],version);
+  for(const mod of modules)for(const m of read('js/'+mod+'.mjs').matchAll(/from '\.\/[^']+\?v=([\d.]+)'/g))assert.equal(m[1],version);
+});
+const lum=h=>h.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((a,b)=>b-a);return (x+.05)/(y+.05);};
+test('chart movement, rank and artist text meet 4.5:1 on every row',()=>{
+  for(const selector of ['movement-up','movement-down','movement-steady','movement-new','movement-return','sample-rank','sample-artist']){
+    const match=css.match(new RegExp('\\.'+selector+'\\s*\\{\\s*color:\\s*#([0-9a-f]{6})','i'));
+    assert.ok(match,selector);
+    for(const bg of ['fff8e5','f5e8c9','f9dda4'])assert.ok(contrast(match[1],bg)>=4.5,selector+' '+bg);
+  }
+});
+test('calendar milestones and historical browsing remain independent',()=>{
+  const a=boot(),w={id:'a',calendar:a.createCalendar()},b=a.createChartBrowseState();
+  a.advanceCalendar(w.calendar,35);assert.equal(a.chartDateValue(b.sync(w).selected),'1901-02-04');
+  b.choose(w,9);assert.equal(b.sync(w).selected,7);a.advanceCalendar(w.calendar,7);assert.equal(b.sync(w).selected,7);
+  assert.equal(b.latest(w).selected,42);assert.equal(a.chartDayFromDate('1901-01-13',42),7);assert.equal(a.chartDayFromDate('1901-02-29',42),null);
+  assert.equal(b.sync({id:'b',calendar:a.createCalendar()}).selected,null);
+});
+test('all catalog and chart links resolve correctly without writing saves',()=>{
+  const a=boot('#artists',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
+  for(const [kind,count,cover] of [['artists',43,'artist-profile-cover'],['songs',100,'song-profile-cover'],['albums',100,'album-profile-cover']]){
+    a.route(kind);const rows=a.sampleDirectory(kind),tiles=x[kind.slice(0,-1)+'-directory'].children;
+    assert.equal(rows.length,count);assert.equal(tiles.length,count);
+    const order=new Intl.Collator('en-US',{numeric:true,sensitivity:'base'});
+    for(let i=0;i<count;i++){
+      const r=rows[i],link=tiles[i].children[0];assert.equal(link.attrs.href,'#'+r.route);
+      if(i)assert.ok(order.compare(rows[i-1].title,r.title)<=0);
+      a.route(r.route);assert.equal(a.heading.textContent,r.title);assert.equal(x[cover].hidden,false);
+      assert.equal(a.links.find(l=>l.attrs.href==='#'+kind).attrs['aria-current'],'location');
+      if(r.artist){assert.equal(x['song-profile-artist'].attrs.href,'#'+a.sampleArtistRoute(r.artist));a.route(tiles[i].children[1].attrs.href.slice(1));assert.equal(a.heading.textContent,r.artist);}
+    }
+  }
+  for(const kind of ['top-songs','top-albums']){
+    a.route(kind);const rows=a.sampleChart(kind),table=x['sample-chart-table'].children[0].children[1].children;
+    assert.equal(rows.length,100);assert.equal(table.length,100);
+    rows.forEach((r,i)=>{assert.equal(r.rank,i+1);assert.ok(r.peak<=r.rank);if(i)assert.ok(r.points<rows[i-1].points);const links=table[i].children[2].children[0].children[1].children;a.route(links[0].attrs.href.slice(1));assert.equal(a.heading.textContent,r.title);a.route(links[1].attrs.href.slice(1));assert.equal(a.heading.textContent,r.artist);});
+  }
+  a.route('hot-100');assert.equal(a.loc.hash,'#top-songs');a.route('album/%');assert.equal(a.loc.hash,'#albums');
+  assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
+});
+test('save rollback, rapid clicks, concurrent tabs and corruption',async()=>{
+  const store=backing(JSON.stringify(legacy('Alpha',14))),a=boot('#home',store),x=a.nodes;
+  store.fail=true;await x['advance-day'].fire('click');assert.equal(a.active().calendar.completedDays,14);assert.equal(store.writes,0);
+  store.fail=false;await Promise.all(Array.from({length:20},()=>x['advance-week'].fire('click')));assert.equal(a.active().calendar.completedDays,21);
+  const db=lockMock(),shared=backing(store.raw),b=boot('#home',shared,db),c=boot('#home',shared,db);
+  await Promise.all([b.nodes['advance-week'].fire('click'),c.nodes['advance-week'].fire('click')]);assert.equal(shared.writes,1);assert.ok([b.saveStatus().blocked,c.saveStatus().blocked].includes('stale'));
+  const bad=backing('{bad'),d=boot('#home',bad);assert.equal(d.saveStatus().blocked,'corrupt');assert.equal(bad.raw,'{bad');assert.equal(bad.writes,0);
+  const e=boot('#home',backing(store.raw),null);await e.nodes['advance-day'].fire('click');assert.equal(e.saveStatus().blocked,'lock');assert.equal(e.store.writes,0);
+});
+test('world creation, selection, renaming and deletion via controls',async()=>{
+  const a=boot(),x=a.nodes;
+  const create=async name=>{a.route('new-world');x['world-name'].value=name;await x['new-world-form'].fire('submit');};
+  await create('Alpha');assert.equal(a.active().name,'Alpha');await x['begin-simulation'].fire('click');assert.equal(a.active().calendar.completedDays,1);
+  await create('\u200b');assert.equal(a.worlds.size,1);assert.equal(x['world-form-error'].hidden,false);
+  await create('Beta');assert.equal(a.active().name,'Beta');assert.equal(a.active().calendar.completedDays,0);
+  a.route('load-world');const row=x['world-list'].children.find(r=>r.children[0].children[1].children[0].textContent==='Beta');
+  await row.children[1].children[0].fire('click');const form=row.children[0];form.children[0].value='\u200b';await form.fire('submit');assert.equal(a.active().name,'Beta');
+  form.children[0].value='Gamma';await form.fire('submit');assert.equal(a.active().name,'Gamma');
+  const alpha=x['world-list'].children.find(r=>r.children[0].children[1].children[0].textContent==='Alpha');
+  await alpha.children[0].fire('click');assert.equal(a.active().name,'Alpha');assert.equal(a.active().calendar.completedDays,1);
+  a.route('load-world');const gamma=x['world-list'].children.find(r=>r.children[0].children[1].children[0].textContent==='Gamma');await gamma.children[1].children[1].fire('click');assert.equal(a.worlds.size,1);assert.equal(boot('#home',a.store).active().name,'Alpha');
+});
