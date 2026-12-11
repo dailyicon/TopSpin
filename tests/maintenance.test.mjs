@@ -250,11 +250,12 @@ test('Outfit replaces the old body font while Lilita One remains the heading fon
   assert.ok(!/Barlow(?:\+| )Condensed/.test(html+css));
 });
 
-test('chart history has no redundant sample-data subtitle',()=>{
+test('chart history has no redundant visible heading or subtitle',()=>{
   assert.ok(!html.includes('Top Songs · Sample data'));
   assert.ok(!html.includes('song-history-note'));
   assert.ok(!css.includes('song-history-note'));
-  assert.match(html,/<h3 id="song-history-heading"[^>]*>Chart History<\/h3>\s*<dl class="song-history-stats">/);
+  assert.ok(!html.includes('song-history-heading'));
+  assert.match(html,/<section id="song-chart-history"[^>]*aria-label="Chart history">\s*<dl class="song-history-stats">/);
 });
 
 test('compact main chart and simplified song profile layout',()=>{

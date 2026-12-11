@@ -449,8 +449,6 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 
-/* Keep section spacing without a redundant explanatory subtitle. */
-.song-chart-history > .discography-heading { margin-bottom: 16px; }
 
 /* Compact main chart width, aligned to the page's left edge. */
 #sample-chart { width: 100%; max-width: 900px; margin-right: auto; }
