@@ -425,10 +425,10 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
 /* Balanced columns for the two main charts only. The song history table is unchanged. */
 #sample-chart-table .sample-chart-table { table-layout: fixed; min-width: 620px; }
 #sample-chart-table .sample-chart-table thead th:nth-child(1) { width: 9%; }
-#sample-chart-table .sample-chart-table thead th:nth-child(2) { width: 11%; }
-#sample-chart-table .sample-chart-table thead th:nth-child(3) { width: 43%; }
-#sample-chart-table .sample-chart-table thead th:nth-child(4) { width: 12%; }
-#sample-chart-table .sample-chart-table thead th:nth-child(5) { width: 12%; }
+#sample-chart-table .sample-chart-table thead th:nth-child(2) { width: 10%; }
+#sample-chart-table .sample-chart-table thead th:nth-child(3) { width: 48%; }
+#sample-chart-table .sample-chart-table thead th:nth-child(4) { width: 10%; }
+#sample-chart-table .sample-chart-table thead th:nth-child(5) { width: 10%; }
 #sample-chart-table .sample-chart-table thead th:nth-child(6) { width: 13%; }
 #sample-chart-table .sample-release { width: auto; min-width: 0; }
 
@@ -451,7 +451,7 @@ html::-webkit-scrollbar { display: none; }
 
 
 /* Compact main chart width, aligned to the page's left edge. */
-#sample-chart { width: 100%; max-width: 900px; margin-right: auto; }
+#sample-chart { width: 100%; max-width: 810px; margin-right: auto; }
 /* Song history date text and centered movement column. */
 .history-table tbody th { font-size: 14px; }
 .history-axis-date { font-size: 13px; }

@@ -226,7 +226,7 @@ test('profile names preserve exact capitalization without placeholder metadata o
 test('main charts use balanced fixed columns and the three main directories use smaller tiles',()=>{
   assert.match(css,/#sample-chart-table \.sample-chart-table\s*\{[^}]*table-layout:\s*fixed;[^}]*min-width:\s*620px/);
   const widths=[...css.matchAll(/#sample-chart-table \.sample-chart-table thead th:nth-child\((\d+)\)\s*\{\s*width:\s*(\d+)%/g)].map(m=>[Number(m[1]),Number(m[2])]);
-  assert.deepEqual(widths,[[1,9],[2,11],[3,43],[4,12],[5,12],[6,13]]);
+  assert.deepEqual(widths,[[1,9],[2,10],[3,48],[4,10],[5,10],[6,13]]);
   assert.equal(widths.reduce((n,w)=>n+w[1],0),100);
   assert.match(css,/#sample-chart-table \.sample-release\s*\{\s*width:\s*auto;\s*min-width:\s*0/);
   assert.match(css,/:is\(#artist-directory, #song-directory, #album-directory\)\s*\{\s*grid-template-columns:\s*repeat\(auto-fill, minmax\(0, 120px\)\)/);
@@ -262,7 +262,7 @@ test('compact main chart and simplified song profile layout',()=>{
   assert.ok(!html.includes('song-profile-metadata'));
   assert.ok(!html.includes('song-history-number-ones'));
   assert.ok(!read('js/song-history.mjs').includes('history-selection'));
-  assert.match(css,/#sample-chart\s*\{\s*width:\s*100%;\s*max-width:\s*900px;\s*margin-right:\s*auto/);
+  assert.match(css,/#sample-chart\s*\{\s*width:\s*100%;\s*max-width:\s*810px;\s*margin-right:\s*auto/);
   assert.match(css,/\.song-history-stats\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css,/\.history-table thead th:nth-child\(3\)\s*\{\s*text-align:\s*center/);
   assert.match(css,/\.history-table tbody th\s*\{\s*font-size:\s*14px/);
@@ -290,4 +290,12 @@ test('single-line title fitting preserves normal size and chooses the largest fi
 test('all main chart row text uses bold weights or the existing heavy rank display font',()=>{
   assert.match(css,/#sample-chart-table \.sample-title, #sample-chart-table \.sample-artist, #sample-chart-table \.sample-movement, #sample-chart-table \.sample-number\s*\{\s*font-weight:\s*700;\s*\}/);
   assert.match(css,/\.sample-chart-table \.sample-rank\s*\{[^}]*font-family:\s*var\(--font-heading\)/);
+});
+
+test('compact main chart preserves the release column width while narrowing numeric columns',()=>{
+  const cap=Number(css.match(/#sample-chart\s*\{[^}]*max-width:\s*(\d+)px/)[1]);
+  const columns=[...css.matchAll(/#sample-chart-table \.sample-chart-table thead th:nth-child\(\d+\)\s*\{\s*width:\s*(\d+)%/g)].map(m=>Number(m[1])*cap/100);
+  const before=[81,99,387,108,108,117];
+  assert.ok(columns[2]>=before[2]);
+  for(const i of [0,1,3,4,5])assert.ok(columns[i]<before[i]);
 });
