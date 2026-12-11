@@ -129,3 +129,35 @@ test('world creation, selection, renaming and deletion via controls',async()=>{
   await alpha.children[0].fire('click');assert.equal(a.active().name,'Alpha');assert.equal(a.active().calendar.completedDays,1);
   a.route('load-world');const gamma=x['world-list'].children.find(r=>r.children[0].children[1].children[0].textContent==='Gamma');await gamma.children[1].children[1].fire('click');assert.equal(a.worlds.size,1);assert.equal(boot('#home',a.store).active().name,'Alpha');
 });
+
+test('every artist discography contains only their catalog releases, with correct links and empty states',()=>{
+  const a=boot('#artists',backing(JSON.stringify(legacy('Alpha',35)))),x=a.nodes;
+  const albums=a.sampleDirectory('albums'),songs=a.sampleDirectory('songs');
+  let albumTotal=0,songTotal=0;
+  for(const artist of a.sampleDirectory('artists')){
+    a.route(artist.route);
+    assert.equal(x['artist-discography'].hidden,false);
+    for(const [kind,all] of [['albums',albums],['songs',songs]]){
+      const expected=all.filter(r=>r.artist===artist.title),tiles=x['discography-'+kind].children;
+      assert.equal(tiles.length,expected.length);
+      assert.equal(x['discography-'+kind+'-empty'].hidden,expected.length!==0);
+      if(kind==='albums')albumTotal+=tiles.length;else songTotal+=tiles.length;
+      tiles.forEach((tile,i)=>{
+        const link=tile.children[0],release=expected[i];
+        assert.equal(tile.children.length,1);
+        assert.equal(link.attrs.href,'#'+release.route);
+        assert.equal(link.children[1].textContent,release.title);
+        a.route(release.route);
+        assert.equal(a.heading.textContent,release.title);
+        assert.equal(x['artist-discography'].hidden,true);
+        assert.equal(x['song-profile-artist'].attrs.href,'#'+artist.route);
+        a.route(artist.route);
+      });
+    }
+  }
+  assert.equal(albumTotal,100);assert.equal(songTotal,100);
+  for(const route of ['home','artists','songs','albums','charts','top-songs','top-albums','records','settings']){
+    a.route(route);assert.equal(x['artist-discography'].hidden,true);
+  }
+  assert.equal(a.store.writes,0);assert.equal(a.active().calendar.completedDays,35);
+});

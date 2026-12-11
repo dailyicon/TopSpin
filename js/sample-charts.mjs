@@ -418,16 +418,18 @@ function directoryArtwork(isArtist) {
   const path=document.createElementNS(ns,'path');path.setAttribute('d','M4.5 21v-2a7.5 7.5 0 0 1 15 0v2');
   svg.append(circle,path);cover.append(svg);return cover;
 }
-export function renderSampleDirectory(container,kind) {
-  const tiles=sampleDirectory(kind).map(entry=>{
+export function renderSampleDirectory(container,kind,artistName=null) {
+  const entries=sampleDirectory(kind).filter(entry=>artistName===null||entry.artist===artistName);
+  const tiles=entries.map(entry=>{
     const tile=document.createElement('div');tile.className='catalog-tile';
     const link=document.createElement('a');link.className='catalog-link';link.setAttribute('href','#'+entry.route);
     const title=document.createElement('span');title.className='catalog-title';title.textContent=entry.title;
     link.append(directoryArtwork(kind==='artists'),title);tile.append(link);
-    if(entry.artist){
+    if(entry.artist&&artistName===null){
       const artist=document.createElement('a');artist.className='catalog-artist';artist.setAttribute('href','#'+sampleArtistRoute(entry.artist));artist.textContent=entry.artist;tile.append(artist);
     }
     return tile;
   });
   container.replaceChildren(...tiles);
+  return tiles.length;
 }

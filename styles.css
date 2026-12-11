@@ -366,3 +366,13 @@ a.sample-title:focus-visible, .song-profile-artist:focus-visible { outline: 2px 
   .catalog-directory { grid-template-columns: repeat(2, minmax(0, 160px)); gap: 18px 14px; }
   .catalog-title { font-size: 18px; }
 }
+
+/* Artist discography uses the same artwork grid as the catalog. */
+.artist-discography { margin-top: 30px; }
+.artist-discography[hidden] { display: none; }
+.discography-section + .discography-section { margin-top: 32px; }
+.discography-heading { margin: 0; color: var(--coral); font-size: 26px; line-height: 1.1; }
+.discography-section .catalog-directory { margin-top: 14px; }
+.discography-section .catalog-directory:empty { display: none; }
+.discography-empty { margin: 12px 0 0; color: var(--espresso); font-size: 18px; }
+.discography-empty[hidden] { display: none; }
