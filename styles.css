@@ -258,3 +258,13 @@ body { min-height: 100vh; }
   .site-header{position:relative;}
   .rail{position:relative;top:0;min-height:150px;}
 }
+
+/* Chart directory and chart subpages. */
+.chart-directory { display: grid; gap: 10px; width: min(100%, 440px); margin-top: 20px; }
+.chart-directory[hidden], .chart-back[hidden] { display: none; }
+.chart-link { background: #f5e8c9; min-width: 0; min-height: 64px; }
+.chart-link .chart-icon { color: var(--coral); }
+.chart-link span { font-family: var(--font-heading); font-size: 22px; font-weight: 400; }
+.chart-back { margin-top: 12px; }
+.rail-item[aria-current="location"] { background: var(--cream); color: var(--coral); }
+.rail-item[aria-current="location"]:focus-visible { outline-color: var(--espresso); }

@@ -1,6 +1,6 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.3';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.3';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.3';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.6';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.6';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.6';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -53,7 +53,7 @@ async function advance(days,begin=false){
 beginButton.addEventListener('click',()=>advance(1,true));
 advanceDayButton.addEventListener('click',()=>advance(1));
 advanceWeekButton.addEventListener('click',()=>advance(7));
-const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
+const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"hot-100":{"label":"Hot 100","width":"wide","parent":"charts"},"top-200":{"label":"Top 200","width":"wide","parent":"charts"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
 const menuPages = {menu: 'Top Spin', 'new-world': 'New World', 'load-world': 'Load World', 'menu-settings': 'Settings'};
 function resolvePage(hash,pages) {
   const key = hash.slice(1);
@@ -67,6 +67,8 @@ const gameShell = document.querySelector('.site-shell');
 const links = [...document.querySelectorAll('.rail-item')];
 const content = document.querySelector('.page-content');
 const heading = document.querySelector('.page-heading');
+const chartDirectory = document.getElementById('chart-directory');
+const chartBack = document.getElementById('chart-back');
 const worldName = document.getElementById('active-world-name');
 const worldForm = document.getElementById('new-world-form');
 const worldInput = document.getElementById('world-name');
@@ -253,9 +255,12 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;
+  chartDirectory.hidden = key !== 'charts';
+  chartBack.hidden = page.parent !== 'charts';
   document.title = 'Top Spin';
   for (const link of links) {
     if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');
+    else if (page.parent && link.getAttribute('href') === '#' + page.parent) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
   timeControls.hidden = key === 'settings';
