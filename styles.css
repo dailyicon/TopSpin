@@ -290,8 +290,12 @@ body { min-height: 100vh; }
 .sample-chart-table tbody tr:nth-child(even) { background: #f5e8c9; }
 .sample-chart-table tbody tr:first-child { background: #f9dda4; }
 .sample-chart-table .sample-rank { color: var(--coral); font-family: var(--font-heading); font-size: 23px; font-weight: 400; text-align: center; }
-.sample-last, .sample-number { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.sample-last { color: #806b52; }
+.sample-movement, .sample-number { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sample-movement { font-weight: 600; }
+.movement-up { color: #286e54; }
+.movement-down { color: #a13c31; }
+.movement-steady { color: #806b52; }
+.movement-new, .movement-return { color: #382a25; }
 .sample-release { width: 100%; min-width: 160px; }
 .sample-title, .sample-artist { display: block; overflow-wrap: anywhere; }
 .sample-title { font-weight: 600; font-size: 19px; line-height: 1.15; }

@@ -24,6 +24,14 @@ export function sampleChart(kind) {
   for(let i=1;i<rows.length;i++) rows[i].points=Math.min(rows[i].points,rows[i-1].points-1);
   return rows;
 }
+export function chartMovement(rank,prior) {
+  if(prior==='NEW') return {type:'new',text:'NEW',label:'New entry'};
+  if(prior==='RE') return {type:'return',text:'RE',label:'Re-entry'};
+  const change=prior-rank;
+  if(change>0) return {type:'up',text:'↑ '+change,label:'Up '+change+(change===1?' position':' positions')};
+  if(change<0) return {type:'down',text:'↓ '+Math.abs(change),label:'Down '+Math.abs(change)+(change===-1?' position':' positions')};
+  return {type:'steady',text:'—',label:'No change'};
+}
 export function renderSampleChart(container,kind) {
   const album=kind==='top-200';
   const rows=sampleChart(kind);
@@ -31,7 +39,7 @@ export function renderSampleChart(container,kind) {
   table.className='sample-chart-table';
   table.setAttribute('aria-label',album?'Top 200 sample chart':'Hot 100 sample chart');
   const head=document.createElement('thead'), header=document.createElement('tr');
-  for(const label of ['TW','LW',album?'Album':'Song','Peak','Wks','Points']){
+  for(const label of ['TW','Move',album?'Album':'Song','Peak','Wks','Points']){
     const th=document.createElement('th'); th.scope='col'; th.textContent=label; header.append(th);
   }
   head.append(header); table.append(head);
@@ -39,7 +47,9 @@ export function renderSampleChart(container,kind) {
   for(const entry of rows){
     const row=document.createElement('tr');
     const rank=document.createElement('th');rank.scope='row';rank.className='sample-rank';rank.textContent=entry.rank;row.append(rank);
-    const last=document.createElement('td');last.className='sample-last';last.textContent=entry.prior;row.append(last);
+    const movement=chartMovement(entry.rank,entry.prior);
+    const move=document.createElement('td');move.className='sample-movement movement-'+movement.type;
+    move.textContent=movement.text;move.setAttribute('aria-label',movement.label);move.title=movement.label;row.append(move);
     const release=document.createElement('td');release.className='sample-release';
     const name=document.createElement('span');name.className='sample-title';name.textContent=entry.title;
     const artist=document.createElement('span');artist.className='sample-artist';artist.textContent=entry.artist;
