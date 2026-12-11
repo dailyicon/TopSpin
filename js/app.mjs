@@ -1,6 +1,7 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.6';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.6';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.6';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.7';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.7';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.7';
+import { renderSampleChart } from './sample-charts.mjs?v=0.9.7';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -69,6 +70,9 @@ const content = document.querySelector('.page-content');
 const heading = document.querySelector('.page-heading');
 const chartDirectory = document.getElementById('chart-directory');
 const chartBack = document.getElementById('chart-back');
+const sampleChartPanel = document.getElementById('sample-chart');
+const sampleChartTable = document.getElementById('sample-chart-table');
+let renderedSampleChart = null;
 const worldName = document.getElementById('active-world-name');
 const worldForm = document.getElementById('new-world-form');
 const worldInput = document.getElementById('world-name');
@@ -257,6 +261,11 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   content.dataset.width = page.width;
   chartDirectory.hidden = key !== 'charts';
   chartBack.hidden = page.parent !== 'charts';
+  sampleChartPanel.hidden = page.parent !== 'charts';
+  if (!sampleChartPanel.hidden && renderedSampleChart !== key) {
+    renderSampleChart(sampleChartTable,key);
+    renderedSampleChart = key;
+  }
   document.title = 'Top Spin';
   for (const link of links) {
     if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');

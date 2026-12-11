@@ -268,3 +268,26 @@ body { min-height: 100vh; }
 .chart-back { margin-top: 12px; }
 .rail-item[aria-current="location"] { background: var(--cream); color: var(--coral); }
 .rail-item[aria-current="location"]:focus-visible { outline-color: var(--espresso); }
+
+/* Temporary sample charts (display only). */
+.sample-chart { margin-top: 12px; }
+.sample-chart[hidden] { display: none; }
+.sample-chart-label { font-size: 15px; color: #806b52; margin: 0 0 8px; font-weight: 600; }
+.sample-chart-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 5px; background: #fff8e5; }
+.sample-chart-scroll:focus-visible { outline: 2px solid var(--espresso); outline-offset: 2px; }
+.sample-chart-table { border-collapse: collapse; width: 100%; min-width: 480px; text-align: left; font-size: 17px; }
+.sample-chart-table thead th { background: var(--teal); font-weight: 700; padding: 11px 12px; text-transform: uppercase; font-size: 15px; }
+.sample-chart-table thead th:not(:nth-child(3)) { text-align: center; width: 1%; white-space: nowrap; }
+.sample-chart-table tbody th, .sample-chart-table tbody td { padding: 8px 12px; border-top: 1px solid var(--border); vertical-align: middle; }
+.sample-chart-table tbody tr:nth-child(even) { background: #f5e8c9; }
+.sample-chart-table tbody tr:first-child { background: #f9dda4; }
+.sample-chart-table .sample-rank { color: var(--coral); font-family: var(--font-heading); font-size: 23px; font-weight: 400; text-align: center; }
+.sample-last, .sample-number { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sample-last { color: #806b52; }
+.sample-release { width: 100%; min-width: 160px; }
+.sample-title, .sample-artist { display: block; overflow-wrap: anywhere; }
+.sample-title { font-weight: 600; font-size: 19px; line-height: 1.15; }
+.sample-artist { color: #806b52; font-size: 15px; line-height: 1.2; margin-top: 2px; }
+@media (max-width: 600px) {
+  .sample-chart-table thead th, .sample-chart-table tbody th, .sample-chart-table tbody td { padding-inline: 8px; }
+}

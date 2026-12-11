@@ -1,0 +1,53 @@
+// Temporary display-only chart fixtures. Never imported by the simulation or save modules.
+const artists = ['Mara Vale','June Arcade','The Silver Hours','Ellis Monroe','Nova Lane','Cassian Reed','Violet Coast','Indigo Sunday','Romy West','The Glass District','Sienna Grey','August Blue','Jasper Wilde','Luna Harbor','Nico Ames','The Amber Lights','Ruby North','Milo Rivers','Dahlia Rose','Atlas Park','Cleo Stone','Orion James','The Paper Hearts','Ivy Saint','Theo Rain','Aster Moon','Lola Finch','Sage Ellis','Arden Fox','The Velvet Club'];
+const songTitles = ['Midnight Avenue','Golden Hour','Electric Heart','Paradise Lost','After the Rain','City Lights','Blue Horizon','Wildflower','Velvet Sky','Paper Moon','Strangers Again','Neon Nights','A Little Longer','Somewhere Tonight','Quiet Thunder','Over and Over','Nothing Left','The Other Side','Half a Heart','Never Let Go'];
+const albumTitles = ['Mirage','The Golden Age','After Hours','Blue','Neon City','Soft Focus','Northbound','The Long Way Home','In Between','All the Colors','The Last Summer','Open Water','A Place to Begin','Daydreams','Silver Lining','Out of Time','The Quiet Season','Letters to Nowhere','Parallel Lines','Nightfall'];
+const adjectives = ['Silent','Golden','Electric','Velvet','Northern','Fading','Midnight','Wild','Silver','Endless','Broken','Secret','Autumn','Distant','Lost','Sapphire','Paper','Summer','Crystal','Crimson'];
+const songNouns = ['Dreams','Echoes','Hearts','Lights','Waves','Roads','Stars','Memories','Shadows','Skies'];
+const albumNouns = ['Worlds','Stories','Seasons','Horizons','Visions','Portraits','Days','Nights','Places','Rivers'];
+export function sampleChart(kind) {
+  if (kind !== 'hot-100' && kind !== 'top-200') return [];
+  const album = kind === 'top-200', count = album ? 200 : 100;
+  const titles = album ? albumTitles : songTitles, nouns = album ? albumNouns : songNouns;
+  // A deterministic permutation gives each continuing entry a unique previous rank.
+  const previous = Array.from({length:count},(_,i)=>i+1);
+  for(let i=0;i<count-1;i+=7) [previous[i],previous[i+1]]=[previous[i+1],previous[i]];
+  const rows = Array.from({length:count},(_,i)=>{
+    const rank=i+1, isNew=i%17===5, isReturn=i%31===20&&!isNew;
+    const prior=isNew?'NEW':isReturn?'RE':previous[i];
+    const weeks=isNew?1:2+(i*7+rank%3)%39;
+    const peak=isNew?rank:Math.max(1,Math.min(rank,typeof prior==='number'?prior:rank)-i%7);
+    const title=titles[i] ?? adjectives[Math.floor((i-titles.length)/nouns.length)]+' '+nouns[(i-titles.length)%nouns.length];
+    return {rank,prior,title,artist:artists[(i*7+(album?3:0))%artists.length],peak,weeks,points:Math.round((album?2400:950)/Math.pow(1+i/9,.72))};
+  });
+  // Keep sample points strictly decreasing, independent of actual chart calculations.
+  for(let i=1;i<rows.length;i++) rows[i].points=Math.min(rows[i].points,rows[i-1].points-1);
+  return rows;
+}
+export function renderSampleChart(container,kind) {
+  const album=kind==='top-200';
+  const rows=sampleChart(kind);
+  const table=document.createElement('table');
+  table.className='sample-chart-table';
+  table.setAttribute('aria-label',album?'Top 200 sample chart':'Hot 100 sample chart');
+  const head=document.createElement('thead'), header=document.createElement('tr');
+  for(const label of ['TW','LW',album?'Album':'Song','Peak','Wks','Points']){
+    const th=document.createElement('th'); th.scope='col'; th.textContent=label; header.append(th);
+  }
+  head.append(header); table.append(head);
+  const body=document.createElement('tbody');
+  for(const entry of rows){
+    const row=document.createElement('tr');
+    const rank=document.createElement('th');rank.scope='row';rank.className='sample-rank';rank.textContent=entry.rank;row.append(rank);
+    const last=document.createElement('td');last.className='sample-last';last.textContent=entry.prior;row.append(last);
+    const release=document.createElement('td');release.className='sample-release';
+    const name=document.createElement('span');name.className='sample-title';name.textContent=entry.title;
+    const artist=document.createElement('span');artist.className='sample-artist';artist.textContent=entry.artist;
+    release.append(name,artist);row.append(release);
+    for(const value of [entry.peak,entry.weeks,entry.points]){
+      const td=document.createElement('td');td.className='sample-number';td.textContent=value.toLocaleString('en-US');row.append(td);
+    }
+    body.append(row);
+  }
+  table.append(body);container.replaceChildren(table);
+}
