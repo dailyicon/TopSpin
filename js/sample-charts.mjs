@@ -32,6 +32,19 @@ export function chartMovement(rank,prior) {
   if(change<0) return {type:'down',text:'↓ '+Math.abs(change),label:'Down '+Math.abs(change)+(change===-1?' position':' positions')};
   return {type:'steady',text:'—',label:'No change'};
 }
+function sampleArtwork() {
+  const cover=document.createElement('span');cover.className='sample-artwork';
+  cover.setAttribute('aria-hidden','true');
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.45','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(key,value);
+  const path=document.createElementNS(ns,'path');path.setAttribute('d','M9 18V5l12-3v13 M9 8l12-3');svg.append(path);
+  for(const [cx,cy] of [[6,18],[18,15]]){
+    const ellipse=document.createElementNS(ns,'ellipse');
+    for(const [key,value] of Object.entries({cx,cy,rx:3,ry:2}))ellipse.setAttribute(key,String(value));
+    svg.append(ellipse);
+  }
+  cover.append(svg);return cover;
+}
 export function renderSampleChart(container,kind) {
   const album=kind==='top-200';
   const rows=sampleChart(kind);
@@ -39,7 +52,7 @@ export function renderSampleChart(container,kind) {
   table.className='sample-chart-table';
   table.setAttribute('aria-label',album?'Top 200 sample chart':'Hot 100 sample chart');
   const head=document.createElement('thead'), header=document.createElement('tr');
-  for(const label of ['TW','Move',album?'Album':'Song','Peak','Wks','Points']){
+  for(const label of ['Rank','Move',album?'Album':'Song','Peak','Wks','Points']){
     const th=document.createElement('th'); th.scope='col'; th.textContent=label; header.append(th);
   }
   head.append(header); table.append(head);
@@ -53,7 +66,9 @@ export function renderSampleChart(container,kind) {
     const release=document.createElement('td');release.className='sample-release';
     const name=document.createElement('span');name.className='sample-title';name.textContent=entry.title;
     const artist=document.createElement('span');artist.className='sample-artist';artist.textContent=entry.artist;
-    release.append(name,artist);row.append(release);
+    const details=document.createElement('span');details.className='sample-release-details';details.append(name,artist);
+    const layout=document.createElement('span');layout.className='sample-release-layout';
+    layout.append(sampleArtwork(),details);release.append(layout);row.append(release);
     for(const value of [entry.peak,entry.weeks,entry.points]){
       const td=document.createElement('td');td.className='sample-number';td.textContent=value.toLocaleString('en-US');row.append(td);
     }

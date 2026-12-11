@@ -293,7 +293,8 @@ body { min-height: 100vh; }
 .movement-up { color: #286e54; }
 .movement-down { color: #a13c31; }
 .movement-steady { color: #806b52; }
-.movement-new, .movement-return { color: #382a25; }
+.movement-new { color: #a67b00; }
+.movement-return { color: #d2691e; }
 .sample-release { width: 100%; min-width: 160px; }
 .sample-title, .sample-artist { display: block; overflow-wrap: anywhere; }
 .sample-title { font-weight: 600; font-size: 19px; line-height: 1.15; }
@@ -301,3 +302,20 @@ body { min-height: 100vh; }
 @media (max-width: 600px) {
   .sample-chart-table thead th, .sample-chart-table tbody th, .sample-chart-table tbody td { padding-inline: 8px; }
 }
+
+/* Chart date browsing and compact placeholder artwork. */
+.chart-date-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.chart-date-arrow, .chart-date-controls input {
+  min-height: 38px; border: 1px solid var(--border); border-radius: 5px;
+  background: #f0e1bd; color: var(--espresso); font-size: 17px; font-weight: 600;
+}
+.chart-date-arrow { display: inline-grid; place-items: center; width: 38px; padding: 6px; cursor: pointer; }
+.chart-date-arrow svg { width: 20px; height: 20px; }
+.chart-date-controls input { width: 160px; max-width: 100%; min-width: 0; padding: 6px 9px; }
+.chart-date-arrow:hover:not(:disabled), .chart-date-controls input:hover:not(:disabled) { background: #e7d5ad; }
+.chart-date-arrow:disabled, .chart-date-controls input:disabled { opacity: .55; cursor: default; }
+.chart-date-controls input:focus-visible, .chart-date-arrow:focus-visible { outline: 2px solid var(--espresso); outline-offset: 2px; }
+.sample-release-layout { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sample-release-details { display: block; min-width: 0; }
+.sample-artwork { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; background: var(--teal); color: var(--cream); border: 1px solid #382a2530; border-radius: 4px; }
+.sample-artwork svg { width: 55%; height: 55%; }

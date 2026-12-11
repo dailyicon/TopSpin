@@ -1,7 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.10';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.10';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.10';
-import { renderSampleChart } from './sample-charts.mjs?v=0.9.10';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.12';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.12';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.12';
+import { renderSampleChart } from './sample-charts.mjs?v=0.9.12';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.12';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -72,6 +73,44 @@ const chartDirectory = document.getElementById('chart-directory');
 const sampleChartPanel = document.getElementById('sample-chart');
 const sampleChartTable = document.getElementById('sample-chart-table');
 let renderedSampleChart = null;
+const chartPrev = document.getElementById('chart-prev');
+const chartNext = document.getElementById('chart-next');
+const chartDate = document.getElementById('chart-date');
+const chartLatest = document.getElementById('chart-latest');
+const chartBrowse = createChartBrowseState();
+function renderChartDate() {
+  const {latest,selected}=chartBrowse.sync(activeWorld);
+  chartDate.disabled=!latest;
+  chartDate.max=chartDateValue(latest);
+  chartDate.value=chartDateValue(selected);
+  chartPrev.disabled=!selected||selected<=FIRST_CHART_DAY;
+  chartNext.disabled=!selected||selected>=latest;
+  chartLatest.disabled=!selected||selected===latest;
+}
+function chartViewActive() {
+  return !!activeWorld && !sampleChartPanel.hidden &&
+    pages[resolvePage(location.hash,pages)]?.parent==='charts';
+}
+chartPrev.addEventListener('click',()=>{
+  if(!chartViewActive()||chartPrev.disabled)return;
+  const {selected}=chartBrowse.sync(activeWorld);
+  chartBrowse.choose(activeWorld,selected-7);renderChartDate();
+});
+chartNext.addEventListener('click',()=>{
+  if(!chartViewActive()||chartNext.disabled)return;
+  const {selected}=chartBrowse.sync(activeWorld);
+  chartBrowse.choose(activeWorld,selected+7);renderChartDate();
+});
+chartLatest.addEventListener('click',()=>{
+  if(!chartViewActive()||chartLatest.disabled)return;
+  chartBrowse.latest(activeWorld);renderChartDate();
+});
+chartDate.addEventListener('change',()=>{
+  if(!chartViewActive()||chartDate.disabled)return;
+  const day=chartDayFromDate(chartDate.value,chartBrowse.sync(activeWorld).latest);
+  if(day!==null)chartBrowse.choose(activeWorld,day);
+  renderChartDate();
+});
 const worldName = document.getElementById('active-world-name');
 const worldForm = document.getElementById('new-world-form');
 const worldInput = document.getElementById('world-name');
@@ -260,9 +299,14 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   content.dataset.width = page.width;
   chartDirectory.hidden = key !== 'charts';
   sampleChartPanel.hidden = page.parent !== 'charts';
-  if (!sampleChartPanel.hidden && renderedSampleChart !== key) {
-    renderSampleChart(sampleChartTable,key);
-    renderedSampleChart = key;
+  // Keep the selected date tied to the active world, even off chart pages.
+  chartBrowse.sync(activeWorld);
+  if (!sampleChartPanel.hidden) {
+    renderChartDate();
+    if (renderedSampleChart !== key) {
+      renderSampleChart(sampleChartTable,key);
+      renderedSampleChart = key;
+    }
   }
   document.title = 'Top Spin';
   for (const link of links) {
