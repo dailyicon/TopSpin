@@ -2,8 +2,8 @@
 
 Static music industry simulator hosted on GitHub Pages. No build step or runtime dependencies.
 
-## V0.9.38 — first release experiment
-Artists and Songs now show simple inspection tables for actual world records. Charts, Albums, Records and Settings remain empty. Archived interface remains untouched. Save envelope and localStorage key `topspin:worlds:v1` retained; individual worlds use schema 2. Schema-1 worlds preserve their identity/calendar and deterministically replay test releases from January 1 through their existing date on load, persisted at next successful mutation. Failed saves roll back calendar and releases together. No popularity, points, song quality, albums or chart scoring.
+## V0.9.39 — artist directory restored
+Artists display the original alphabetical coral artwork grid and simple artist profiles with released songs. Songs displays title, artist and release date without internal IDs. Identity metadata (ID, gender, member count, type) remains stored but is not displayed. User verified the debut, Tuesday schedule, no intervening releases and refresh behavior in V0.9.38. Release mechanics and save format unchanged. Charts, Albums, Records and Settings remain empty. Archived interface remains untouched. Save envelope and localStorage key `topspin:worlds:v1` retained; individual worlds use schema 2. Schema-1 worlds preserve their identity/calendar and deterministically replay test releases from January 1 through their existing date on load, persisted at next successful mutation. Failed saves roll back calendar and releases together. No popularity, points, song quality, albums or chart scoring.
 
 ## Preserved interface
 The entire V0.9.36 source, fixtures, styling and regression suite is frozen on [archive/interface-v0.9.36](https://github.com/dailyicon/TopSpin/tree/archive/interface-v0.9.36), commit `21be1d12b6525d20f3e945529e8e67e9ad50b3a2`. Read [INTERFACE-REFERENCE.md](INTERFACE-REFERENCE.md) before restoring individual features. Adapt against real data, not fixture data. Never overwrite later simulation work by reverting to the archive.
@@ -18,3 +18,5 @@ One unified market; consistent mechanics across eras; calendar starts Jan 1 1901
 index.html/styles.css: shell. js/calendar.mjs: UTC calendar and Monday chart milestones. js/worlds.mjs: world collection. js/storage.mjs: saves, locks, rollback. js/chart-dates.mjs: retained pure future chart date logic. js/app.mjs: navigation and controls. Run Node 22+: `node --test tests/*.test.mjs`. Simulated DOM/storage tests are not live browser tests.
 
 `js/test-catalog.mjs`: temporary roster and 200-title resource. `js/releases.mjs`: deterministic release model and bounded replay validation. Calendar milestones are retained but no rankings exist yet.
+
+`js/catalog-view.mjs`: name-only artist directory and placeholder artwork adapted from the archived design. Keep internal simulation metadata hidden unless explicitly requested.

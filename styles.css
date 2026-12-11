@@ -271,5 +271,28 @@ html::-webkit-scrollbar { display: none; }
 .test-catalog-table th { background: var(--teal); font-weight: 700; white-space: nowrap; }
 .test-catalog-table th, .test-catalog-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .test-catalog-table tbody tr:nth-child(even) { background: #f5e8c9; }
-.test-catalog-table td:first-child, .test-catalog-table td:last-child { white-space: nowrap; }
+.test-catalog-table td:last-child { white-space: nowrap; }
 .test-catalog-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Restore the archived artist directory using actual simulation artists. */
+.catalog-tile { min-width: 0; }
+.catalog-link { display: flex; flex-direction: column; gap: 8px; color: var(--espresso); text-decoration: none; min-width: 0; }
+.catalog-cover { aspect-ratio: 1; width: 100%; display: grid; place-items: center; background: var(--coral); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
+.catalog-title { font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.catalog-link:hover .catalog-cover { background: #ad4639; }
+.placeholder-cover { position: relative; overflow: hidden; }
+.placeholder-cover-text { position: absolute; inset-inline: 8%; top: 50%; transform: translateY(-50%); display: block; text-align: center; font-family: var(--font-heading); font-weight: 400; font-size: 20px; line-height: 1.04; white-space: normal; overflow-wrap: anywhere; text-transform: none; }
+.artist-profile-cover { width: 112px; height: 112px; flex: 0 0 112px; display: grid; place-items: center; background: var(--coral); color: var(--cream); border: 1px solid #382a2530; border-radius: 6px; }
+.artist-profile-cover[hidden] { display: none; }
+.discography-heading { margin: 0; color: var(--coral); font-size: 26px; line-height: 1.1; }
+.catalog-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(0, 120px)); gap: 20px 14px; margin-top: 20px; align-items: start; }
+.catalog-title { font-size: 18px; text-transform: none; }
+.catalog-link:hover .catalog-title { color: var(--coral); }
+.catalog-link:focus-visible { outline: 2px solid var(--espresso); outline-offset: 4px; border-radius: 4px; }
+.page-title-row { display: flex; align-items: center; gap: 18px; }
+.page-title-row[data-artist-profile="true"] .page-heading { text-transform: none; }
+.discography-heading { margin-top: 20px; }
+@media(max-width:420px) {
+  .catalog-directory { grid-template-columns: repeat(2,minmax(0,120px)); gap: 18px 12px; }
+  .artist-profile-cover { width: 80px; height: 80px; flex-basis: 80px; }
+}

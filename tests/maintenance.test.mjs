@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
 const html=read('index.html'),css=read('styles.css');
-const modules=['calendar','test-catalog','releases','worlds','storage','chart-dates','app'];
+const modules=['calendar','test-catalog','releases','worlds','storage','chart-dates','catalog-view','app'];
 const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const source=modules.map(m=>strip(read('js/'+m+'.mjs'))).join('\n');
 // Exercise production code with DOM and storage stubs, not a real browser.
@@ -120,7 +120,7 @@ test('shell retains navigation and calendar with no fictional chart UI',async()=
     a.route(route);assert.equal(a.heading.textContent,label);assert.equal(a.loc.hash,'#'+route);
     assert.equal(a.links.find(l=>l.attrs.href==='#'+route).attrs['aria-current'],'page');
   }
-  for(const [route,dest] of [['top-songs','charts'],['top-albums','charts'],['hot-100','charts'],['hot-200','charts'],['artist/ABBA','artists'],['song/ABBA/Test','songs'],['album/ABBA/Test','albums']]){
+  for(const [route,dest] of [['top-songs','charts'],['top-albums','charts'],['hot-100','charts'],['hot-200','charts'],['artist/Unknown','artists'],['song/ABBA/Test','songs'],['album/ABBA/Test','albums']]){
     a.route(route);assert.equal(a.loc.hash,'#'+dest);
   }
   assert.match(html,/<div class="page-content" data-width="standard"><\/div>/);
@@ -133,7 +133,7 @@ test('shell retains navigation and calendar with no fictional chart UI',async()=
 test('new world starts with ten artists and no songs; launch and weekly advance persist real test releases',async()=>{
   const a=boot(),x=a.nodes;
   a.route('new-world');x['world-name'].value='Release test';await x['new-world-form'].fire('submit');
-  a.route('artists');assert.equal(a.active().simulation.artists.length,10);assert.equal(a.content.children[0].children[0].children[1].children.length,10);
+  a.route('artists');assert.equal(a.active().simulation.artists.length,10);assert.equal(a.content.children[0].children.length,10);
   a.route('songs');assert.equal(a.content.children.length,0);
   await x['begin-simulation'].fire('click');assert.equal(a.active().simulation.songs.length,10);
   assert.equal(a.content.children[0].children[0].children[1].children.length,10);
@@ -155,4 +155,35 @@ test('legacy worlds receive deterministic test history without resetting date or
   assert.equal(boot('#songs',s).saveStatus().blocked,null);
   const damaged=JSON.parse(s.raw);damaged.worlds[0].simulation.songs[0].title='Not in pool';
   const bad=backing(JSON.stringify(damaged)),c=boot('#home',bad);assert.equal(c.saveStatus().blocked,'corrupt');assert.equal(bad.writes,0);
+});
+
+test('artist grid displays only names, links to real artist profiles, and song table omits IDs',async()=>{
+  const a=boot('#artists',backing(JSON.stringify(legacy('View test',0))));
+  const artists=[...a.active().simulation.artists].sort((x,y)=>x.name.localeCompare(y.name,'en-US'));
+  const grid=a.content.children[0];assert.equal(grid.className,'catalog-directory');
+  assert.equal(grid.children.length,10);
+  for(let i=0;i<artists.length;i++){
+    const artist=artists[i],link=grid.children[i].children[0];
+    assert.equal(link.children[0].children[0].textContent,artist.name);
+    assert.equal(link.children[1].textContent,artist.name);
+    assert.equal(link.children.length,2);
+    a.route(link.attrs.href.slice(1));assert.equal(a.heading.textContent,artist.name);
+    assert.equal(a.nodes['artist-profile-cover'].hidden,false);
+    assert.equal(a.nodes['artist-profile-cover'].children[0].textContent,artist.name);
+    assert.equal(a.links.find(l=>l.attrs.href==='#artists').attrs['aria-current'],'location');
+    assert.equal(a.content.children.length,1);
+  }
+  a.route('songs');assert.equal(a.nodes['artist-profile-cover'].hidden,true);
+  await a.nodes['begin-simulation'].fire('click');
+  const table=a.content.children[0].children[0];
+  assert.deepEqual(table.children[0].children[0].children.map(c=>c.textContent),['Song','Artist','Release date']);
+  assert.equal(table.children[1].children.length,10);
+  for(const row of table.children[1].children)assert.equal(row.children.length,3);
+  a.route('artist/ABBA');assert.equal(a.content.children[1].children[0].children[1].children.length,1);
+  assert.equal(a.content.children[1].children[0].children[1].children[0].children.length,2);
+  assert.equal(a.active().simulation.artists[0].id,'0001');
+  assert.equal(a.active().simulation.artists[0].genderComposition,'Female');
+  assert.equal(a.active().simulation.artists[0].memberCount,1);
+  assert.equal(a.active().simulation.artists[0].type,'Solo');
+  assert.equal(a.active().simulation.songs[0].id,'0001');
 });
