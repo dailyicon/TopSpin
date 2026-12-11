@@ -1,9 +1,9 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.33';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.33';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.33';
-import { renderSampleChart, fitSampleChartTitles, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.33';
-import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.33';
-import { renderSongHistory } from './song-history.mjs?v=0.9.33';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.34';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.34';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.34';
+import { renderSampleChart, fitSampleChartTitles, sampleArtistNames, sampleArtistRoute, sampleSongs, sampleSongRoute, sampleAlbums, sampleAlbumRoute, renderSampleDirectory } from './sample-charts.mjs?v=0.9.34';
+import { chartDateValue, chartDayFromDate, createChartBrowseState, FIRST_CHART_DAY } from './chart-dates.mjs?v=0.9.34';
+import { renderSongHistory } from './song-history.mjs?v=0.9.34';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');

@@ -299,3 +299,14 @@ test('compact main chart preserves the release column width while narrowing nume
   assert.ok(columns[2]>=before[2]);
   for(const i of [0,1,3,4,5])assert.ok(columns[i]<before[i]);
 });
+
+test('chart logos have distinct colors and the Top Artists artwork test is not a link',()=>{
+  assert.match(html,/<a class="chart-link" href="#top-songs"><span class="chart-cover chart-cover-songs">/);
+  assert.match(html,/<a class="chart-link" href="#top-albums"><span class="chart-cover chart-cover-albums">/);
+  assert.match(html,/<div class="chart-link chart-test-tile"><span class="chart-cover chart-cover-artists">/);
+  assert.ok(!html.includes('href="#top-artists"'));
+  assert.match(css,/\.chart-cover-songs\s*\{\s*background:\s*var\(--coral\)/);
+  assert.match(css,/\.chart-cover-albums\s*\{\s*background:\s*var\(--teal\)/);
+  assert.match(css,/\.chart-cover-artists\s*\{\s*background:\s*var\(--gold\)/);
+  assert.match(css,/\.chart-logo\s*\{[^}]*align-items:\s*center;[^}]*justify-content:\s*center;[^}]*text-align:\s*center/);
+});
