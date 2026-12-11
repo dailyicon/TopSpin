@@ -245,3 +245,11 @@ test('viewport scrollbar is hidden without locking page scrolling',()=>{
   assert.match(css,/html::-webkit-scrollbar\s*\{\s*display:\s*none;\s*\}/);
   assert.ok(!/html\s*\{[^}]*overflow(?:-y)?:\s*hidden/.test(css));
 });
+
+test('Outfit replaces the old body font while Lilita One remains the heading font',()=>{
+  assert.match(html,/family=Outfit:wght@400;500;600;700/);
+  assert.match(html,/family=Lilita\+One/);
+  assert.match(css,/--font-body:\s*'Outfit', Arial, sans-serif;/);
+  assert.match(css,/--font-heading:\s*'Lilita One', Impact, sans-serif;/);
+  assert.ok(!/Barlow(?:\+| )Condensed/.test(html+css));
+});
