@@ -23,3 +23,6 @@ Keep words intact on placeholder covers. Measure the actual rendered text width 
 
 ## Later tile sizing refinement (V0.9.44)
 Artist discography songs now share the main Songs directory's 120px tiles, title size, gaps and responsive grid. The archived 160px discography sizing is superseded for song tiles. Keep chart tiles and profile headers unchanged.
+
+## Maintenance refinement (V0.9.45)
+Active coral is #b94b3d, a slight darkening of the archived #bc4e3f, for cream text contrast of approximately 4.60:1. Keep narrow profile headings shrinkable and able to wrap. Preserve catalog nodes during date-only changes and invalidate cached cover measurements when fonts, dimensions or text change.

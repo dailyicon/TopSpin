@@ -266,3 +266,85 @@ test('artist discography song tiles inherit the main catalog sizing at every vie
   assert.ok(!/\.discography-grid\s+\.catalog-title/.test(css));
   assert.match(css,/\.catalog-title\s*\{\s*font-size:\s*18px;/);
 });
+
+test('reordered release object fields are accepted but tampering, missing fields and array reordering are rejected',async()=>{
+  const original=boot('#songs',backing(JSON.stringify(legacy('Reorder',70))));
+  const world=JSON.parse(JSON.stringify(original.active()));
+  function reorder(value){
+    if(Array.isArray(value))return value.map(reorder);
+    if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).reverse().map(([k,v])=>[k,reorder(v)]));
+    return value;
+  }
+  const reordered=reorder(world);
+  assert.ok(original.validWorld(reordered));
+  const store=backing(JSON.stringify({schemaVersion:1,activeWorldId:world.id,worlds:[reordered]}));
+  const loaded=boot('#songs',store);
+  assert.equal(loaded.saveStatus().blocked,null);assert.equal(store.writes,0);
+  await loaded.nodes['advance-week'].fire('click');await original.nodes['advance-week'].fire('click');
+  assert.ok(loaded.validWorld(loaded.active()));assert.ok(original.validWorld(original.active()));
+  const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+  assert.deepEqual(canonical(loaded.active().simulation),canonical(original.active().simulation));
+  const bad=[
+    s=>{s.songs[0].title='Tampered';},
+    s=>{s.songs[0].id=s.songs[1].id;},
+    s=>{s.songs[0].releaseDate='1901-01-02';},
+    s=>{s.songs[0].extra=true;},
+    s=>{delete s.songs[0].title;},
+    s=>{s.songs.reverse();},
+    s=>{s.artists.reverse();},
+    s=>{s.rngState=(s.rngState+1)>>>0;},
+    s=>{s.nextReleaseDays['0001']=null;},
+    s=>{s.artists[0].memberCount='1';}
+  ];
+  for(const tamper of bad){
+    const v=JSON.parse(JSON.stringify(world));tamper(v.simulation);
+    assert.equal(original.validWorld(v),false);
+  }
+});
+test('unchanged visible catalogs preserve their artwork nodes through time advancement',async()=>{
+  const a=boot('#artists',backing(JSON.stringify(legacy('Keep nodes',0)))),x=a.nodes;
+  const artists=a.content.children[0];
+  await x['begin-simulation'].fire('click');
+  assert.equal(a.content.children[0],artists);
+  a.route('songs');const songs=a.content.children[0];
+  for(let i=0;i<6;i++){await x['advance-day'].fire('click');assert.equal(a.content.children[0],songs);}
+  let updated=false;
+  for(let i=0;i<5;i++){
+    const before=a.content.children[0],count=a.active().simulation.songs.length;
+    await x['advance-week'].fire('click');
+    if(a.active().simulation.songs.length===count)assert.equal(a.content.children[0],before);
+    else{assert.notEqual(a.content.children[0],before);assert.equal(a.content.children[0].children.length,a.active().simulation.songs.length);updated=true;}
+  }
+  assert.ok(updated);
+  a.route('artist/ABBA');let grid=a.content.children[1];
+  for(let i=0;i<14;i++){
+    const count=a.active().simulation.songs.filter(s=>s.primaryArtistId==='0007').length;
+    await x['advance-day'].fire('click');
+    const after=a.active().simulation.songs.filter(s=>s.primaryArtistId==='0007').length;
+    if(count===after)assert.equal(a.content.children[1],grid);
+    else{assert.notEqual(a.content.children[1],grid);assert.equal(a.content.children[1].children.length,after);grid=a.content.children[1];}
+  }
+});
+test('artwork fit cache skips unchanged nodes and invalidates on dimensions, text and font changes',()=>{
+  const mod=strip(read('js/catalog-view.mjs'));
+  let measures=0;
+  const doc={createRange(){measures++;return {selectNodeContents(){},getBoundingClientRect(){return {width:30};}};}};
+  const api=new Function('document',mod+'\nreturn {fitPlaceholderCovers,invalidateArtworkFits};')(doc);
+  let text={style:{},getBoundingClientRect(){return {width:84,height:20};}};
+  const cover={clientWidth:100,clientHeight:100,querySelector(){return text;}};
+  const container={querySelectorAll(){return [cover];}};
+  api.fitPlaceholderCovers(container);assert.equal(measures,1);
+  api.fitPlaceholderCovers(container);assert.equal(measures,1);
+  cover.clientWidth=120;api.fitPlaceholderCovers(container);assert.equal(measures,2);
+  api.invalidateArtworkFits();api.fitPlaceholderCovers(container);assert.equal(measures,3);
+  text={...text,style:{}};api.fitPlaceholderCovers(container);assert.equal(measures,4);
+  cover.clientWidth=0;api.fitPlaceholderCovers(container);assert.equal(measures,4);
+});
+test('profile headings can shrink and wrap within the available width; small-text contrast passes 4.5:1',()=>{
+  assert.match(css,/\.page-title-row \.page-heading\s*\{[^}]*min-width:\s*0;[^}]*overflow-wrap:\s*anywhere/);
+  const color=name=>css.match(new RegExp('--'+name+':\\s*#([0-9a-f]{6})'))[1];
+  function luminance(hex){const rgb=hex.match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;}
+  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+  assert.ok(contrast(color('cream'),color('coral'))>=4.5);
+  assert.ok(contrast(color('cream'),'806b52')>=4.5);
+});

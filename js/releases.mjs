@@ -1,5 +1,5 @@
-import { dateForDay } from './calendar.mjs?v=0.9.44';
-import { testArtists, testSongPool } from './test-catalog.mjs?v=0.9.44';
+import { dateForDay } from './calendar.mjs?v=0.9.45';
+import { testArtists, testSongPool } from './test-catalog.mjs?v=0.9.45';
 
 // This release model is deliberately temporary and isolated from artist identity.
 // Stable world-ID-derived randomness is saved; replay provides deterministic legacy migration.
@@ -39,9 +39,20 @@ export function replayReleaseSimulation(worldId,completedDays){
   for(let day=1;day<=Math.min(completedDays,LAST_POSSIBLE_RELEASE_DAY);day+=7)processReleaseDay(state,day);
   return state;
 }
+// JSON objects have no semantic key order. Compare exact own fields and values,
+// including array order, without accepting unexpected or missing fields.
+function equalReleaseData(actual,expected){
+  if(actual===expected)return true;
+  if(actual===null||expected===null||typeof actual!=='object'||typeof expected!=='object')return false;
+  if(Array.isArray(actual)!==Array.isArray(expected))return false;
+  if(Array.isArray(expected)&&actual.length!==expected.length)return false;
+  const keys=Object.keys(expected);
+  if(Object.keys(actual).length!==keys.length)return false;
+  return keys.every(key=>Object.prototype.hasOwnProperty.call(actual,key)&&equalReleaseData(actual[key],expected[key]));
+}
 // Only version-1 test releases are accepted by this validator. Replay is bounded
 // by 96 Tuesdays, regardless of the world's calendar age.
 export function validReleaseSimulation(state,worldId,completedDays){
   if(!state||state.modelVersion!==RELEASE_MODEL_VERSION||!Array.isArray(state.artists)||state.artists.length!==10||!Array.isArray(state.songs)||state.songs.length>200)return false;
-  try{return JSON.stringify(state)===JSON.stringify(replayReleaseSimulation(worldId,completedDays));}catch{return false;}
+  try{return equalReleaseData(state,replayReleaseSimulation(worldId,completedDays));}catch{return false;}
 }

@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.44';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.44';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.44';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.45';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.45';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.45';
 
-import { artistForViewRoute, renderArtistGrid, renderSongGrid, songForViewRoute, artistViewRoute, fillPlaceholderCover, fitPlaceholderCovers } from './catalog-view.mjs?v=0.9.44';
+import { artistForViewRoute, renderArtistGrid, renderSongGrid, songForViewRoute, artistViewRoute, fillPlaceholderCover, fitPlaceholderCovers, invalidateArtworkFits } from './catalog-view.mjs?v=0.9.45';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -10,7 +10,7 @@ const beginButton = document.getElementById('begin-simulation');
 const timeButtons = document.getElementById('time-buttons');
 const advanceDayButton = document.getElementById('advance-day');
 const advanceWeekButton = document.getElementById('advance-week');
-let editingId=null, renderedKey=null, routeEpoch=0, listControls=[];
+let editingId=null, renderedKey=null, routeEpoch=0, listControls=[], lastCatalogSignature=null;
 function unavailable(){const s=saveStatus();return s.busy||!!s.blocked;}
 function updateControls(){
   const {busy,blocked}=saveStatus(), day=activeWorld?.calendar.completedDays??0;
@@ -228,23 +228,34 @@ if (typeof ResizeObserver === 'function') {
 window.addEventListener('resize', syncHeaderHeight);
 function refitArtwork(){if(!gameShell.hidden)fitPlaceholderCovers(gameShell);}
 window.addEventListener('resize',refitArtwork);
+function refitAfterFontChange(){invalidateArtworkFits();refitArtwork();}
 if(document.fonts){
-  document.fonts.ready.then(refitArtwork);
-  document.fonts.addEventListener?.('loadingdone',refitArtwork);
+  document.fonts.ready.then(refitAfterFontChange);
+  document.fonts.addEventListener?.('loadingdone',refitAfterFontChange);
+  document.fonts.addEventListener?.('loadingerror',refitAfterFontChange);
 }
 function renderCatalog(key,artist=null,songView=null){
-  content.replaceChildren();
   const state=activeWorld.simulation;
-  if(key==='artists'){renderArtistGrid(content,state.artists);return;}
+  // Release model v1 is validated and append-only. Track visible counts,
+  // route and world identity, so a date tick without relevant releases
+  // does not destroy and recreate existing artwork or keyboard focus.
+  const visibleCount=artist?state.songs.filter(s=>s.primaryArtistId===artist.id).length:
+    key==='songs'?state.songs.length:key==='artists'?state.artists.length:0;
+  const signature=JSON.stringify([activeWorld.id,key,visibleCount]);
+  if(signature===lastCatalogSignature)return false;
+  content.replaceChildren();
+  lastCatalogSignature=signature;
+  if(key==='artists'){renderArtistGrid(content,state.artists);return true;}
   if(songView){
     const name=document.createElement('a');name.className='song-profile-artist';name.textContent=songView.artist.name;name.setAttribute('href','#'+artistViewRoute(songView.artist));
-    content.append(name);return;
+    content.append(name);return true;
   }
-  if(key!=='songs'&&!artist)return;
+  if(key!=='songs'&&!artist)return true;
   if(artist){
     const label=document.createElement('h3');label.className='discography-heading';label.textContent='Songs';content.append(label);
   }
   renderSongGrid(content,state,artist);
+  return true;
 }
 function renderPage(moveFocus=false,focusId=null,refresh=false){
   let key=resolvePage(location.hash,pages);
@@ -286,8 +297,8 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;
-  renderCatalog(key,artist,songView);
-  refitArtwork();
+  const catalogChanged=renderCatalog(key,artist,songView);
+  if(changed||catalogChanged)refitArtwork();
   document.title = 'Top Spin';
   for (const link of links) {
     if (link.getAttribute('href') === '#' + key) link.setAttribute('aria-current', 'page');

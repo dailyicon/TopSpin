@@ -10,6 +10,10 @@ function sampleArtwork(title,className='sample-artwork') {
   cover.setAttribute('aria-hidden','true');fillPlaceholderCover(cover,title);
   return cover;
 }
+// Cache per cover node. A new text node, changed dimensions or newly loaded
+// fonts invalidates the measurement; hidden covers are never cached.
+let artworkFits=new WeakMap();
+export function invalidateArtworkFits(){artworkFits=new WeakMap();}
 // Fit both dimensions, allowing centered multi-line names and keeping the
 // square's dimensions independent of the length of its text.
 export function fitPlaceholderCovers(container) {
@@ -19,6 +23,8 @@ export function fitPlaceholderCovers(container) {
     if(!width||!height)continue;
     const text=cover.querySelector('.placeholder-cover-text');
     if(!text)continue;
+    const cached=artworkFits.get(cover);
+    if(cached&&cached.text===text&&cached.width===width&&cached.height===height&&text.style.fontSize===cached.size)continue;
     const base=Math.min(34,Math.floor(width*2.4)/10);
     // With emergency word breaking disabled, a long word may overflow
     // horizontally. Measure the real text (not just its fixed-width box).
@@ -32,6 +38,7 @@ export function fitPlaceholderCovers(container) {
       return ink.width<=box.width+.01 && box.height<=height*.84;
     });
     text.style.fontSize=size+'px';
+    artworkFits.set(cover,{text,width,height,size:text.style.fontSize});
   }
 }
 // Find the largest fitting font size on a 0.1px grid, measured with the

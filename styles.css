@@ -2,7 +2,7 @@
   color-scheme: light;
   --cream: #fff3d4;
   --teal: #79bfb3;
-  --coral: #bc4e3f;
+  --coral: #b94b3d;
   --gold: #f9b653;
   --espresso: #382a25;
   --font-heading: 'Lilita One', Impact, sans-serif;
@@ -280,7 +280,8 @@ html::-webkit-scrollbar { display: none; }
 .catalog-title { font-size: 18px; text-transform: none; }
 .catalog-link:hover .catalog-title { color: var(--coral); }
 .catalog-link:focus-visible { outline: 2px solid var(--espresso); outline-offset: 4px; border-radius: 4px; }
-.page-title-row { display: flex; align-items: center; gap: 18px; }
+.page-title-row { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.page-title-row .page-heading { min-width: 0; overflow-wrap: anywhere; }
 .page-title-row[data-artist-profile="true"] .page-heading { text-transform: none; }
 .discography-heading { margin-top: 20px; }
 @media(max-width:420px) {
@@ -299,4 +300,10 @@ html::-webkit-scrollbar { display: none; }
 .song-profile-artist:hover { text-decoration:underline; }
 @media(max-width:600px) {
   .page-title-row[data-song-profile="true"] .artist-profile-cover { width:104px; height:104px; flex-basis:104px; }
+}
+
+@media(max-width:420px) {
+  .page-title-row { gap: 12px; }
+  .page-title-row[data-song-profile="true"] .page-heading,
+  .page-title-row[data-artist-profile="true"] .page-heading { font-size: clamp(22px, 6vw, 28px); }
 }
