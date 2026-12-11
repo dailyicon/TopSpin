@@ -1,10 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.41';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.41';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.41';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.42';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.42';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.42';
 
-import { artistForViewRoute, renderArtistGrid, fillPlaceholderCover, fitPlaceholderCovers } from './catalog-view.mjs?v=0.9.41';
-
-import { songViewRoute,songForViewRoute,renderChartDirectory,renderTopSongs,renderSongPoints,syncSongChartBrowse,fitChartTitles } from './chart-view.mjs?v=0.9.41';
+import { artistForViewRoute, renderArtistGrid, fillPlaceholderCover, fitPlaceholderCovers } from './catalog-view.mjs?v=0.9.42';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
@@ -57,15 +55,14 @@ async function advance(days,begin=false){
 beginButton.addEventListener('click',()=>advance(1,true));
 advanceDayButton.addEventListener('click',()=>advance(1));
 advanceWeekButton.addEventListener('click',()=>advance(7));
-const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"top-songs":{"label":"Top Songs","width":"wide","parent":"charts"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
+const pages = {"home":{"label":"Home","width":"standard"},"charts":{"label":"Charts","width":"wide"},"artists":{"label":"Artists","width":"wide"},"songs":{"label":"Songs","width":"wide"},"albums":{"label":"Albums","width":"wide"},"records":{"label":"Records","width":"wide"},"settings":{"label":"Settings","width":"narrow"}};
 const menuPages = {menu:'Top Spin','new-world':'New World','load-world':'Load World','menu-settings':'Settings'};
 function resolvePage(hash,pages) {
   const key=hash.slice(1);
-  if(key==='hot-100')return 'top-songs';
-  if(['hot-200','top-albums'].includes(key))return 'charts';
+  if(['hot-100','hot-200','top-songs','top-albums'].includes(key))return 'charts';
   if(Object.prototype.hasOwnProperty.call(pages,key)||Object.prototype.hasOwnProperty.call(menuPages,key))return key;
   if(key.startsWith('artist/'))return artistForViewRoute(activeWorld?.simulation,key)?key:'artists';
-  if(key.startsWith('song/'))return songForViewRoute(activeWorld,key)?key:'songs';
+  if(key.startsWith('song/'))return 'songs';
   if(key.startsWith('album/'))return 'albums';
   return 'menu';
 }
@@ -229,7 +226,7 @@ if (typeof ResizeObserver === 'function') {
   observer.observe(gameHeader);
 }
 window.addEventListener('resize', syncHeaderHeight);
-function refitArtwork(){if(!gameShell.hidden){fitPlaceholderCovers(gameShell);fitChartTitles(content);}}
+function refitArtwork(){if(!gameShell.hidden)fitPlaceholderCovers(gameShell);}
 window.addEventListener('resize',refitArtwork);
 if(document.fonts){
   document.fonts.ready.then(refitArtwork);
@@ -238,10 +235,6 @@ if(document.fonts){
 function renderTestCatalog(key,artist=null){
   content.replaceChildren();
   const state=activeWorld.simulation;
-  if(key==='charts'){renderChartDirectory(content);return;}
-  if(key==='top-songs'){renderTopSongs(content,activeWorld);return;}
-  const songView=songForViewRoute(activeWorld,key);
-  if(songView){renderSongPoints(content,activeWorld,songView.song,songView.artist);return;}
   if(key==='artists'){renderArtistGrid(content,state.artists);return;}
   if(key!=='songs'&&!artist)return;
   const artistsById=new Map(state.artists.map(a=>[a.id,a.name]));
@@ -262,11 +255,7 @@ function renderTestCatalog(key,artist=null){
     const date=dateFormatter.format(new Date(song.releaseDate+'T00:00:00Z'));
     const row=document.createElement('tr');
     const values=artist?[song.title,date]:[song.title,artistsById.get(song.primaryArtistId),date];
-    for(const [i,value] of values.entries()){
-      const td=document.createElement('td');
-      if(i===0){const link=document.createElement('a');link.textContent=song.title;link.setAttribute('href','#'+songViewRoute(song,state.artists.find(a=>a.id===song.primaryArtistId)));td.append(link);}
-      else td.textContent=String(value);row.append(td);
-    }
+    for(const value of values){const td=document.createElement('td');td.textContent=String(value);row.append(td);}
     body.append(row);
   }
   table.append(body);wrapper.append(table);content.append(wrapper);
@@ -301,14 +290,12 @@ function renderPage(moveFocus=false,focusId=null,refresh=false){
     return;
   }
   renderTime();
-  const artist=artistForViewRoute(activeWorld.simulation,key),songView=songForViewRoute(activeWorld,key);
-  const page=artist?{label:artist.name,width:'wide',parent:'artists'}:songView?{label:songView.song.title,width:'wide',parent:'songs'}:pages[key];
-  syncSongChartBrowse(activeWorld);
+  const artist=artistForViewRoute(activeWorld.simulation,key);
+  const page=artist?{label:artist.name,width:'wide',parent:'artists'}:pages[key];
   heading.textContent = page.label;
-  artistProfileCover.hidden=!artist&&!songView;
+  artistProfileCover.hidden=!artist;
   pageTitleRow.dataset.artistProfile=String(!!artist);
-  pageTitleRow.dataset.songProfile=String(!!songView);
-  if(artist||songView)fillPlaceholderCover(artistProfileCover,page.label);
+  if(artist)fillPlaceholderCover(artistProfileCover,artist.name);
   worldName.hidden = key !== 'home';
   worldName.textContent = activeWorld.name;
   content.dataset.width = page.width;

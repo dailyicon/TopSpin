@@ -1,6 +1,6 @@
-import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.41';
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.42';
 
-import { createReleaseSimulation, processReleaseDay, replayReleaseSimulation, validReleaseSimulation } from './releases.mjs?v=0.9.41';
+import { createReleaseSimulation, processReleaseDay, replayReleaseSimulation, validReleaseSimulation } from './releases.mjs?v=0.9.42';
 
 // World identity and the in-memory collection. Storage commits changes separately.
 const WORLD_SCHEMA_VERSION = 2;
@@ -44,8 +44,7 @@ export function createWorld(name = 'My World') {
     name: normalizeWorldName(name),
     createdAt: new Date().toISOString(),
     calendar: createCalendar(),
-    simulation: createReleaseSimulation(id),
-    pointsModelVersion: 1
+    simulation: createReleaseSimulation(id)
   };
 }
 export function validWorld(world) {
@@ -53,7 +52,6 @@ export function validWorld(world) {
       typeof world.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(world.id) ||
       typeof world.createdAt !== 'string' || !Number.isFinite(Date.parse(world.createdAt)) ||
       !validCalendar(world.calendar)) return false;
-  if(Object.prototype.hasOwnProperty.call(world,'pointsModelVersion')&&world.pointsModelVersion!==1)return false;
   if(world.schemaVersion===1 ? Object.prototype.hasOwnProperty.call(world,'simulation') : !validReleaseSimulation(world.simulation,world.id,world.calendar.completedDays))return false;
   try {
     return new Date(world.createdAt).toISOString() === world.createdAt &&
@@ -107,7 +105,6 @@ export function advanceWorld(world, days) {
   world.calendar=calendar;
   world.simulation=simulation;
   world.schemaVersion=WORLD_SCHEMA_VERSION;
-  world.pointsModelVersion=1;
 }
 
 export function restoreWorlds(data) {
@@ -116,7 +113,10 @@ export function restoreWorlds(data) {
     // Preserve old calendar/name/ID; populate test releases from Jan 1 on load.
     // Migration is deterministic and persisted only on the next successful save.
     const migrated=world.schemaVersion===1?{...world,schemaVersion:WORLD_SCHEMA_VERSION,simulation:replayReleaseSimulation(world.id,world.calendar.completedDays)}:world;
-    worlds.set(migrated.id,migrated);
+    // Retire the temporary V0.9.41 points model marker. No song or calendar
+    // data is removed. Original stored bytes remain until a successful save.
+    const {pointsModelVersion: retiredPointsModel, ...retained}=migrated;
+    worlds.set(retained.id,retained);
   }
   activeWorld = data.activeWorldId === null ? null : worlds.get(data.activeWorldId);
 }

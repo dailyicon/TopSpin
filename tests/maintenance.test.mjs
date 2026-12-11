@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = p => readFileSync(new URL('../'+p, import.meta.url), 'utf8');
 const html=read('index.html'),css=read('styles.css');
-const modules=['calendar','test-catalog','releases','worlds','storage','chart-dates','catalog-view','weekly-points','chart-view','app'];
+const modules=['calendar','test-catalog','releases','worlds','storage','chart-dates','catalog-view','app'];
 const strip=s=>s.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const source=modules.map(m=>strip(read('js/'+m+'.mjs'))).join('\n');
 // Exercise production code with DOM and storage stubs, not a real browser.
@@ -120,7 +120,7 @@ test('shell retains navigation and calendar with no fictional chart UI',async()=
     a.route(route);assert.equal(a.heading.textContent,label);assert.equal(a.loc.hash,'#'+route);
     assert.equal(a.links.find(l=>l.attrs.href==='#'+route).attrs['aria-current'],'page');
   }
-  for(const [route,dest] of [['top-songs','top-songs'],['top-albums','charts'],['hot-100','top-songs'],['hot-200','charts'],['artist/Unknown','artists'],['song/ABBA/Test','songs'],['album/ABBA/Test','albums']]){
+  for(const [route,dest] of [['top-songs','charts'],['top-albums','charts'],['hot-100','charts'],['hot-200','charts'],['artist/Unknown','artists'],['song/ABBA/Test','songs'],['album/ABBA/Test','albums']]){
     a.route(route);assert.equal(a.loc.hash,'#'+dest);
   }
   assert.match(html,/<div class="page-content" data-width="standard"><\/div>/);
@@ -143,7 +143,7 @@ test('new world starts with ten artists and no songs; launch and weekly advance 
   a.store.fail=true;await x['advance-week'].fire('click');assert.equal(a.active().calendar.completedDays,1);assert.equal(JSON.stringify(a.active().simulation),first);
   a.store.fail=false;await x['advance-week'].fire('click');assert.equal(a.active().calendar.completedDays,8);
   assert.deepEqual(a.active().simulation,boot('#songs',a.store).active().simulation);
-  a.route('albums');assert.equal(a.content.children.length,0);a.route('charts');assert.equal(a.content.children[0].className,'chart-directory');
+  a.route('albums');assert.equal(a.content.children.length,0);a.route('charts');assert.equal(a.content.children.length,0);
 });
 test('legacy worlds receive deterministic test history without resetting date or writing on load',async()=>{
   const raw=JSON.stringify(legacy('Old',35)),s=backing(raw),a=boot('#songs',s),b=boot('#songs',backing(raw));
@@ -218,26 +218,23 @@ test('placeholder artwork shrinks the entire name instead of splitting long word
   assert.match(rule,/text-align:\s*center/);
 });
 
-test('live chart appears only on the first Monday and historical navigation retains results',async()=>{
-  const a=boot('#top-songs',backing(JSON.stringify(legacy('Chart test',0)))),x=a.nodes;
-  const section=()=>a.content.children[0],controls=()=>section().children[0].children,wrap=()=>section().children[1];
-  assert.equal(wrap().hidden,true);assert.equal(controls()[1].disabled,true);
-  await x['begin-simulation'].fire('click');assert.equal(wrap().hidden,true);
-  for(let i=0;i<6;i++)await x['advance-day'].fire('click');
-  assert.equal(controls()[1].value,'1901-01-07');
-  const rows=()=>wrap().children[0].children[1].children;
-  assert.equal(rows().length,10);
-  const first=rows().map(r=>r.children[5].textContent);
-  assert.ok(first.every(p=>Number(p)>=50&&Number(p)<=150));
-  await x['advance-week'].fire('click');assert.equal(controls()[1].value,'1901-01-14');
-  await controls()[0].fire('click');assert.equal(controls()[1].value,'1901-01-07');
-  assert.deepEqual(rows().map(r=>r.children[5].textContent),first);
-  const songLink=rows()[0].children[2].children[0].children[1].children[0];
-  a.route(songLink.attrs.href.slice(1));assert.equal(a.heading.textContent,songLink.textContent);
-  const history=a.content.children[1].children[0].children[1].children;
-  assert.equal(history.length,2);assert.equal(history[1].children[2].textContent,first[0]);
-  a.route('top-songs');assert.equal(controls()[1].value,'1901-01-07');
-  await controls()[3].fire('click');assert.equal(controls()[1].value,'1901-01-14');
-  const before=JSON.stringify(a.active()),writes=a.store.writes;
-  a.store.fail=true;await x['advance-week'].fire('click');assert.equal(JSON.stringify(a.active()),before);assert.equal(a.store.writes,writes);
+test('retiring the temporary scoring experiment preserves existing release saves and removes chart UI',async()=>{
+  const a=boot('#songs',backing(JSON.stringify(legacy('Chart experiment',210))));
+  const prior=JSON.parse(JSON.stringify(a.active()));
+  const v41={...prior,pointsModelVersion:1};
+  const raw=JSON.stringify({schemaVersion:1,activeWorldId:v41.id,worlds:[v41]});
+  const store=backing(raw),b=boot('#songs',store);
+  assert.equal(b.saveStatus().blocked,null);
+  assert.deepEqual(b.active(),prior);
+  assert.equal(store.raw,raw);assert.equal(store.writes,0);
+  b.route('charts');assert.equal(b.content.children.length,0);
+  for(const route of ['top-songs','hot-100']){b.route(route);assert.equal(b.loc.hash,'#charts');assert.equal(b.content.children.length,0);}
+  b.route('songs');assert.equal(b.content.children[0].children[0].children[1].children.length,prior.simulation.songs.length);
+  b.route('artist/ABBA');assert.equal(b.heading.textContent,'ABBA');
+  a.route('songs');b.route('songs');
+  await a.nodes['advance-week'].fire('click');await b.nodes['advance-week'].fire('click');
+  assert.deepEqual(a.active(),b.active());
+  assert.ok(!Object.prototype.hasOwnProperty.call(JSON.parse(store.raw).worlds[0],'pointsModelVersion'));
+  assert.ok(!/weekly-points|chart-view|renderTopSongs|pointsHistory/.test(read('js/app.mjs')));
+  assert.ok(!css.includes('.sample-chart-table'));
 });

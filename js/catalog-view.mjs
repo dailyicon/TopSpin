@@ -5,7 +5,7 @@ export function fillPlaceholderCover(cover,title) {
   const text=document.createElement('span');text.className='placeholder-cover-text';
   text.textContent=title;cover.replaceChildren(text);
 }
-export function sampleArtwork(title,className='sample-artwork') {
+function sampleArtwork(title,className='sample-artwork') {
   const cover=document.createElement('span');cover.className=className+' placeholder-cover';
   cover.setAttribute('aria-hidden','true');fillPlaceholderCover(cover,title);
   return cover;
