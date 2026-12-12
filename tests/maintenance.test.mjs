@@ -368,5 +368,16 @@ test('archive artwork uses sixteen independently named original sleeve designs a
   assert.ok(!/<image\b|<script\b|<foreignObject\b|(?:href|src)="https?:/i.test(asset));
   assert.match(css,/background-size:\s*600px 600px/);
   assert.match(css,/to \{ background-position: 600px 600px; \}/);
-  assert.match(css,/record-archive\.svg\?v=0\.9\.47/);
+  assert.match(css,/record-archive\.svg\?v=0\.9\.48/);
+});
+
+test('title screen preserves readable disabled state and avoids excessive motion on narrow screens',()=>{
+  assert.match(css,/:root\[data-page="menu"\] #continue-world\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*1;[^}]*color:\s*#6e5941;[^}]*background:\s*#e6d6b3/);
+  assert.match(css,/@media\(max-width:600px\)\s*\{\s*:root\[data-page="menu"\] \.menu-view::before \{ animation: none; \}/);
+  assert.match(css,/:root\[data-page="menu"\] \.menu-view::before\s*\{[\s\S]*?inset:\s*-24vmax/);
+  assert.match(css,/overflow: hidden; overflow: clip/);
+  assert.ok(html.includes('%23b94b3d'));
+  const a=boot('#menu');assert.equal(a.nodes['continue-world'].attrs['aria-disabled'],'true');
+  a.route('new-world');a.nodes['world-name'].value='Archive polish';
+  return a.nodes['new-world-form'].fire('submit').then(()=>{a.route('menu');assert.equal(a.nodes['continue-world'].attrs['aria-disabled'],'false');});
 });

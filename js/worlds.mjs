@@ -1,6 +1,6 @@
-import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.47';
+import { createCalendar, validCalendar, advanceCalendar, dateFormatter, dateForDay } from './calendar.mjs?v=0.9.48';
 
-import { createReleaseSimulation, processReleaseDay, replayReleaseSimulation, validReleaseSimulation } from './releases.mjs?v=0.9.47';
+import { createReleaseSimulation, processReleaseDay, replayReleaseSimulation, validReleaseSimulation } from './releases.mjs?v=0.9.48';
 
 // World identity and the in-memory collection. Storage commits changes separately.
 const WORLD_SCHEMA_VERSION = 2;
