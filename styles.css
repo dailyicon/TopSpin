@@ -308,7 +308,7 @@ html::-webkit-scrollbar { display: none; }
   .page-title-row[data-artist-profile="true"] .page-heading { font-size: clamp(22px, 6vw, 28px); }
 }
 
-/* V0.9.46: decorative record archive, exclusively on the title screen. */
+/* Curated record archive, exclusively on the title screen. */
 :root[data-page="menu"] .menu-view {
   position: relative; isolation: isolate; overflow: hidden;
   background: #dfcba5;
@@ -316,15 +316,15 @@ html::-webkit-scrollbar { display: none; }
 :root[data-page="menu"] .menu-view::before {
   content: ""; position: absolute; inset: -45%; z-index: -2;
   pointer-events: none;
-  background: url('./assets/record-archive.svg?v=0.9.46') repeat;
-  background-size: 864px 576px;
+  background: url('./assets/record-archive.svg?v=0.9.47') repeat;
+  background-size: 600px 600px;
   transform: rotate(-12deg);
   animation: archive-drift 120s linear infinite;
 }
 :root[data-page="menu"] .menu-view::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #fff3d4a8 0%, #fff3d47a 48%, #fff3d440 100%);
+  background: radial-gradient(ellipse at center, #fff3d438 0%, #fff3d418 48%, #fff3d40a 100%);
 }
 .menu-screen[data-menu="menu"] {
   position: relative; isolation: isolate;
@@ -348,7 +348,7 @@ html::-webkit-scrollbar { display: none; }
 }
 @keyframes archive-drift {
   from { background-position: 0 0; }
-  to { background-position: 864px 576px; }
+  to { background-position: 600px 600px; }
 }
 @media(prefers-reduced-motion: reduce) {
   :root[data-page="menu"] .menu-view::before { animation: none; }

@@ -358,3 +358,15 @@ test('decorative archive is confined to the title screen and preserves the four 
   const a=boot('#menu');assert.equal(a.loc.hash,'#menu');
   a.route('new-world');assert.equal(a.loc.hash,'#new-world');
 });
+
+test('archive artwork uses sixteen independently named original sleeve designs and a seamless repeat',()=>{
+  const asset=read('assets/record-archive.svg');
+  const designs=[...asset.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(designs.length,16);assert.equal(new Set(designs).size,16);
+  assert.match(asset,/viewBox="0 0 600 600"/);
+  assert.match(asset,/id="paper"/);
+  assert.ok(!/<image\b|<script\b|<foreignObject\b|(?:href|src)="https?:/i.test(asset));
+  assert.match(css,/background-size:\s*600px 600px/);
+  assert.match(css,/to \{ background-position: 600px 600px; \}/);
+  assert.match(css,/record-archive\.svg\?v=0\.9\.47/);
+});

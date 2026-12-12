@@ -1,8 +1,8 @@
-import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.46';
-import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.46';
-import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.46';
+import { MAX_DAYS, dateForDay, dateFormatter } from './calendar.mjs?v=0.9.47';
+import { worlds, activeWorld, addWorld, selectWorld, renameWorld, deleteWorld, worldDate, worldPhase, advanceWorld, normalizeWorldName, worldNameAvailable, worldNameDuplicated } from './worlds.mjs?v=0.9.47';
+import { initializeSave, commitChange, saveStatus, subscribeSaveStatus } from './storage.mjs?v=0.9.47';
 
-import { artistForViewRoute, renderArtistGrid, renderSongGrid, songForViewRoute, artistViewRoute, fillPlaceholderCover, fitPlaceholderCovers, invalidateArtworkFits } from './catalog-view.mjs?v=0.9.46';
+import { artistForViewRoute, renderArtistGrid, renderSongGrid, songForViewRoute, artistViewRoute, fillPlaceholderCover, fitPlaceholderCovers, invalidateArtworkFits } from './catalog-view.mjs?v=0.9.47';
 
 const timeControls = document.querySelector('.time-controls');
 const dateLabel = document.getElementById('current-date');
