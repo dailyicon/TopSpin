@@ -348,3 +348,13 @@ test('profile headings can shrink and wrap within the available width; small-tex
   assert.ok(contrast(color('cream'),color('coral'))>=4.5);
   assert.ok(contrast(color('cream'),'806b52')>=4.5);
 });
+
+test('decorative archive is confined to the title screen and preserves the four original links',()=>{
+  const section=html.match(/<section class="menu-screen" data-menu="menu">[\s\S]*?<\/section>/)[0];
+  assert.deepEqual([...section.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),['home','new-world','load-world','menu-settings']);
+  assert.match(css,/:root\[data-page="menu"\] \.menu-view::before\s*\{[^}]*pointer-events:\s*none;[^}]*record-archive\.svg/);
+  assert.match(css,/@media\(prefers-reduced-motion: reduce\)\s*\{\s*:root\[data-page="menu"\] \.menu-view::before\s*\{ animation: none;/);
+  assert.match(read('assets/record-archive.svg'),/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  const a=boot('#menu');assert.equal(a.loc.hash,'#menu');
+  a.route('new-world');assert.equal(a.loc.hash,'#new-world');
+});

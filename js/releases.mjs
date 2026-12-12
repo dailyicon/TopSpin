@@ -1,5 +1,5 @@
-import { dateForDay } from './calendar.mjs?v=0.9.45';
-import { testArtists, testSongPool } from './test-catalog.mjs?v=0.9.45';
+import { dateForDay } from './calendar.mjs?v=0.9.46';
+import { testArtists, testSongPool } from './test-catalog.mjs?v=0.9.46';
 
 // This release model is deliberately temporary and isolated from artist identity.
 // Stable world-ID-derived randomness is saved; replay provides deterministic legacy migration.

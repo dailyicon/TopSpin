@@ -307,3 +307,54 @@ html::-webkit-scrollbar { display: none; }
   .page-title-row[data-song-profile="true"] .page-heading,
   .page-title-row[data-artist-profile="true"] .page-heading { font-size: clamp(22px, 6vw, 28px); }
 }
+
+/* V0.9.46: decorative record archive, exclusively on the title screen. */
+:root[data-page="menu"] .menu-view {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: #dfcba5;
+}
+:root[data-page="menu"] .menu-view::before {
+  content: ""; position: absolute; inset: -45%; z-index: -2;
+  pointer-events: none;
+  background: url('./assets/record-archive.svg?v=0.9.46') repeat;
+  background-size: 864px 576px;
+  transform: rotate(-12deg);
+  animation: archive-drift 120s linear infinite;
+}
+:root[data-page="menu"] .menu-view::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #fff3d4a8 0%, #fff3d47a 48%, #fff3d440 100%);
+}
+.menu-screen[data-menu="menu"] {
+  position: relative; isolation: isolate;
+}
+:root[data-page="menu"] .menu-screen[data-menu="menu"] {
+  width: min(100%, 420px); padding: clamp(24px, 4vw, 38px);
+  border: 1px solid #a7916b; background: var(--cream);
+  box-shadow: 0 20px 50px #382a2555, 5px 7px 0 #9c8669;
+}
+:root[data-page="menu"] .menu-screen[data-menu="menu"]::before {
+  content: ""; position: absolute; inset: 8px; z-index: -1;
+  border: 2px solid var(--coral); pointer-events: none;
+}
+:root[data-page="menu"] .menu-title {
+  font-size: clamp(36px, 6vw, 58px); margin-bottom: 22px;
+  padding-bottom: 14px; border-bottom: 4px double var(--coral);
+}
+:root[data-page="menu"] .menu-version {
+  position: relative; padding: 5px 9px; background: var(--cream);
+  border: 1px solid var(--border); border-radius: 3px;
+}
+@keyframes archive-drift {
+  from { background-position: 0 0; }
+  to { background-position: 864px 576px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  :root[data-page="menu"] .menu-view::before { animation: none; }
+}
+@media(max-width:420px) {
+  :root[data-page="menu"] .menu-screen[data-menu="menu"] { padding: 22px; }
+  :root[data-page="menu"] .menu-title { font-size: clamp(30px, 10vw, 42px); }
+  :root[data-page="menu"] .menu-link { font-size: 17px; padding-inline: 12px; }
+}
