@@ -353,28 +353,28 @@ test('decorative archive is confined to the title screen and preserves the four 
   const section=html.match(/<section class="menu-screen" data-menu="menu">[\s\S]*?<\/section>/)[0];
   assert.deepEqual([...section.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),['home','new-world','load-world','menu-settings']);
   assert.match(css,/:root\[data-page="menu"\] \.menu-view::before\s*\{[^}]*pointer-events:\s*none;[^}]*record-archive\.svg/);
-  assert.match(css,/@media\(prefers-reduced-motion: reduce\)\s*\{\s*:root\[data-page="menu"\] \.menu-view::before\s*\{ animation: none;/);
+  assert.ok(!/animation:\s*archive-drift/.test(css));
   assert.match(read('assets/record-archive.svg'),/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   const a=boot('#menu');assert.equal(a.loc.hash,'#menu');
   a.route('new-world');assert.equal(a.loc.hash,'#new-world');
 });
 
-test('archive artwork uses sixteen independently named original sleeve designs and a seamless repeat',()=>{
+test('archive artwork uses forty distinct original sleeve compositions in a single shelf scene',()=>{
   const asset=read('assets/record-archive.svg');
   const designs=[...asset.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(designs.length,16);assert.equal(new Set(designs).size,16);
-  assert.match(asset,/viewBox="0 0 600 600"/);
+  assert.equal(designs.length,40);assert.equal(new Set(designs).size,40);
+  assert.match(asset,/viewBox="0 0 1440 900"/);
   assert.match(asset,/id="paper"/);
   assert.ok(!/<image\b|<script\b|<foreignObject\b|(?:href|src)="https?:/i.test(asset));
-  assert.match(css,/background-size:\s*600px 600px/);
-  assert.match(css,/to \{ background-position: 600px 600px; \}/);
-  assert.match(css,/record-archive\.svg\?v=0\.9\.48/);
+  assert.match(css,/record-archive\.svg\?v=0\.9\.49'\) center center \/ cover no-repeat/);
+  assert.ok(!css.includes('@keyframes archive-drift'));
 });
 
 test('title screen preserves readable disabled state and avoids excessive motion on narrow screens',()=>{
   assert.match(css,/:root\[data-page="menu"\] #continue-world\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*1;[^}]*color:\s*#6e5941;[^}]*background:\s*#e6d6b3/);
-  assert.match(css,/@media\(max-width:600px\)\s*\{\s*:root\[data-page="menu"\] \.menu-view::before \{ animation: none; \}/);
-  assert.match(css,/:root\[data-page="menu"\] \.menu-view::before\s*\{[\s\S]*?inset:\s*-24vmax/);
+  const archiveRule=css.match(/:root\[data-page="menu"\] \.menu-view::before\s*\{[^}]*\}/)[0];
+  assert.match(archiveRule,/inset:\s*0;/);
+  assert.ok(!/animation:|transform:|repeat;/.test(archiveRule.replace('no-repeat;','')));
   assert.match(css,/overflow: hidden; overflow: clip/);
   assert.ok(html.includes('%23b94b3d'));
   const a=boot('#menu');assert.equal(a.nodes['continue-world'].attrs['aria-disabled'],'true');
