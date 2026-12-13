@@ -314,15 +314,18 @@ html::-webkit-scrollbar { display: none; }
   background: #dfcba5;
 }
 :root[data-page="menu"] .menu-view::before {
-  /* The illustrated shelf is a single scene, not a repeating wallpaper. */
-  content: ""; position: absolute; inset: 0; z-index: -2;
+  /* Uniform overscan also covers ultrawide and tall screens after rotation. */
+  content: ""; position: absolute; inset: -24vmax; z-index: -2;
   pointer-events: none;
-  background: #594738 url('./assets/record-archive.svg?v=0.9.49') center center / cover no-repeat;
+  background: url('./assets/record-archive.svg?v=0.9.50') repeat;
+  background-size: 600px 600px;
+  transform: rotate(-8deg);
+  animation: archive-drift 200s linear infinite;
 }
 :root[data-page="menu"] .menu-view::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #fff3d420 0%, #fff3d409 60%, #382a251a 100%);
+  background: radial-gradient(ellipse at center, #fff3d44d 0%, #fff3d421 52%, #382a2510 100%);
 }
 .menu-screen[data-menu="menu"] {
   position: relative; isolation: isolate;
@@ -345,6 +348,13 @@ html::-webkit-scrollbar { display: none; }
   position: relative; padding: 5px 9px; background: var(--cream);
   border: 1px solid var(--border); border-radius: 1px;
 }
+@keyframes archive-drift {
+  from { background-position: 0 0; }
+  to { background-position: 600px 600px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  :root[data-page="menu"] .menu-view::before { animation: none; }
+}
 @media(max-width:420px) {
   :root[data-page="menu"] .menu-screen[data-menu="menu"] { padding: 22px; }
   :root[data-page="menu"] .menu-title { font-size: clamp(30px, 10vw, 42px); }
@@ -361,4 +371,9 @@ html::-webkit-scrollbar { display: none; }
   :root[data-page="menu"] .menu-view { padding: 14px; }
   :root[data-page="menu"] .menu-screen[data-menu="menu"] { padding: 19px; }
   :root[data-page="menu"] .menu-link { gap: 8px; padding-inline: 10px; }
+}
+/* Avoid continuously repainting the large decorative layer on small screens.
+   The desktop retains the slow archive movement. */
+@media(max-width:600px) {
+  :root[data-page="menu"] .menu-view::before { animation: none; }
 }
