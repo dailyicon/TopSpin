@@ -32,7 +32,7 @@ function title(w,a,isAlbum=false){
  }
  t=(isAlbum?'Volume ':'Track ')+(a.songs.length+a.albums.length+1);a.used[t]=1;return t;
 }
-function event(w,type,a,detail){w.events.push([w.week,type,a.id,detail]);if(w.events.length>3000)w.events.splice(0,500)}
+function event(w,type,a,detail){w.events.push([w.week,type,a.id,detail,w.day]);if(w.events.length>3000)w.events.splice(0,500)}
 function releaseSong(w,a,albumId=null,feature=false){
  const q=clamp(a.talent+noise(w)*32+n(w,-9,9)+a.eraMood*7,8,99), style=rand(w), longevity=.84+rand(w)*.13;
  let feat=null;if(feature&&rand(w)<.13){feat=n(w,0,w.artists.length-2);if(feat>=a.id)feat++}
